@@ -159,7 +159,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-001',
     name: 'James Whitfield',
-    email: 'james@hyphene.health',
+    email: 'james@hyphen.com',
     password: 'Demo@1234',
     role: 'CEO',
     avatar: 'JW',
@@ -174,7 +174,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-002',
     name: 'Sandra Morales',
-    email: 'sandra@hyphene.health',
+    email: 'sandra@hyphen.com',
     password: 'Demo@1234',
     role: 'COO',
     avatar: 'SM',
@@ -189,7 +189,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-003',
     name: 'Patricia Chen',
-    email: 'patricia@hyphene.health',
+    email: 'patricia@hyphen.com',
     password: 'Demo@1234',
     role: 'CNO',
     avatar: 'PC',
@@ -204,7 +204,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-004',
     name: 'Michael Torres',
-    email: 'michael@hyphene.health',
+    email: 'michael@hyphen.com',
     password: 'Demo@1234',
     role: 'Revenue Director',
     avatar: 'MT',
@@ -219,7 +219,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-005',
     name: 'Angela Russo',
-    email: 'angela@hyphene.health',
+    email: 'angela@hyphen.com',
     password: 'Demo@1234',
     role: 'Billing Manager',
     avatar: 'AR',
@@ -234,7 +234,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-006',
     name: 'Derek Sullivan',
-    email: 'derek@hyphene.health',
+    email: 'derek@hyphen.com',
     password: 'Demo@1234',
     role: 'Nurse Manager',
     avatar: 'DS',
@@ -249,7 +249,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-007',
     name: 'Renee Patel',
-    email: 'renee@hyphene.health',
+    email: 'renee@hyphen.com',
     password: 'Demo@1234',
     role: 'Workforce Planner',
     avatar: 'RP',
@@ -264,7 +264,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-008',
     name: 'Brian Nakamura',
-    email: 'brian@hyphene.health',
+    email: 'brian@hyphen.com',
     password: 'Demo@1234',
     role: 'Claims Analyst',
     avatar: 'BN',
@@ -279,7 +279,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-009',
     name: 'Lydia Okonkwo',
-    email: 'lydia@hyphene.health',
+    email: 'lydia@hyphen.com',
     password: 'Demo@1234',
     role: 'Medical Coder',
     avatar: 'LO',
@@ -294,7 +294,7 @@ export const mockUsers: MockUser[] = [
   {
     id: 'usr-010',
     name: 'Carlos Mendez',
-    email: 'carlos@hyphene.health',
+    email: 'carlos@hyphen.com',
     password: 'Demo@1234',
     role: 'Staff Nurse',
     avatar: 'CM',

@@ -1,17 +1,54 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { ShieldCheck, AlertCircle, RefreshCw, Sparkles, ChevronLeft } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { toast } from 'sonner';
 
 const MFAPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { verifyMFA, isLoading, user, logout, mfaPending } = useAuthStore();
   const [code, setCode] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(30);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const redirectPath = location.state?.redirect || '/';
+  const portalName = location.state?.portal;
+
+  const portalKey = portalName === 'ClaimPilot' ? 'claimpilot' : 
+                    portalName === 'NurseOps' ? 'nurseops' : 
+                    portalName === 'Executive Command' ? 'executive' : 'generic';
+
+  const portalConfig = {
+    claimpilot: {
+      name: 'ClaimPilot',
+      logo: '/Claimpilot.png',
+      brandColor: 'var(--claimpilot)',
+      logoHeight: 'h-14',
+    },
+    nurseops: {
+      name: 'NurseOps',
+      logo: '/NursePilot.png',
+      brandColor: 'var(--nurseops)',
+      logoHeight: 'h-14',
+    },
+    executive: {
+      name: 'Executive Command',
+      logo: '/Hyphene.jpeg',
+      brandColor: '#f59e0b',
+      logoHeight: 'h-12',
+    },
+    generic: {
+      name: 'HealthOS',
+      logo: '/Hyphene.jpeg',
+      brandColor: 'var(--hyphene-blue)',
+      logoHeight: 'h-12',
+    }
+  };
+
+  const currentConfig = portalConfig[portalKey];
 
   useEffect(() => {
     if (!mfaPending) {
@@ -73,7 +110,7 @@ const MFAPage: React.FC = () => {
     try {
       await verifyMFA(fullCode);
       toast.success('Authentication successful. Welcome to HYPHENE HealthOS!');
-      navigate('/');
+      navigate(redirectPath, { replace: true });
     } catch (err: any) {
       setError(err.message || 'Invalid code. Please try again.');
       setCode(['', '', '', '', '', '']);
@@ -94,8 +131,8 @@ const MFAPage: React.FC = () => {
     <div className="auth-bg min-h-screen flex items-center justify-center p-6">
       <div className="w-full max-w-md animate-slide-up">
         <div className="flex flex-col gap-2 mb-8 items-center justify-center">
-          <div className="bg-white px-2.5 py-1 rounded-xl shadow-md flex items-center justify-center border border-white/10">
-            <img src="/Hyphene.jpeg" alt="HYPHENE" className="h-12 object-contain" />
+          <div className="bg-white px-2.5 py-1.5 rounded-xl shadow-md flex items-center justify-center border border-white/10">
+            <img src={currentConfig.logo} alt={currentConfig.name} className={`${currentConfig.logoHeight} object-contain`} />
           </div>
           <p className="text-[10px] tracking-widest pl-1" style={{ color: 'var(--text-muted)' }}>
             HEALTHOS PLATFORM
@@ -107,18 +144,21 @@ const MFAPage: React.FC = () => {
           <div className="text-center mb-8">
             <div
               className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-              style={{ background: 'rgba(59,158,212,0.1)', border: '1px solid rgba(59,158,212,0.25)' }}
+              style={{ 
+                background: portalKey === 'executive' ? 'rgba(245,158,11,0.1)' : 'rgba(59,158,212,0.1)', 
+                border: portalKey === 'executive' ? '1px solid rgba(245,158,11,0.25)' : '1px solid rgba(59,158,212,0.25)' 
+              }}
             >
-              <ShieldCheck size={28} style={{ color: 'var(--hyphene-blue)' }} />
+              <ShieldCheck size={28} style={{ color: currentConfig.brandColor }} />
             </div>
             <h2 className="text-2xl font-bold text-white mb-2">Two-Factor Authentication</h2>
             <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-              Enter the 6-digit code from your authenticator app
+              Enter the 6-digit code to access the <span className="font-semibold" style={{ color: currentConfig.brandColor }}>{currentConfig.name}</span> portal.
             </p>
             {user?.email && (
               <p className="text-xs mt-2" style={{ color: 'var(--text-muted)' }}>
                 Signing in as{' '}
-                <span style={{ color: 'var(--hyphene-blue)' }}>{user.email}</span>
+                <span style={{ color: currentConfig.brandColor }}>{user.email}</span>
               </p>
             )}
           </div>
@@ -166,6 +206,10 @@ const MFAPage: React.FC = () => {
             onClick={handleVerify}
             disabled={isLoading || code.join('').length < 6}
             className="btn-primary w-full justify-center py-2.5 mb-4"
+            style={{
+              background: portalKey === 'executive' ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)' : undefined,
+              borderColor: portalKey === 'executive' ? '#d97706' : undefined,
+            }}
           >
             {isLoading ? (
               <>
@@ -195,7 +239,10 @@ const MFAPage: React.FC = () => {
 
           <div className="border-t mt-6 pt-4 text-center" style={{ borderColor: 'var(--surface-border)' }}>
             <button
-              onClick={() => { logout(); navigate('/auth/login'); }}
+              onClick={() => { 
+                logout(); 
+                navigate(`/auth/login?redirect=${encodeURIComponent(redirectPath)}${portalName ? `&portal=${encodeURIComponent(portalName)}` : ''}`); 
+              }}
               className="text-xs flex items-center gap-1.5 mx-auto"
               style={{ color: 'var(--text-muted)' }}
             >

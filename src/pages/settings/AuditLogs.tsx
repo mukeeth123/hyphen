@@ -13,7 +13,7 @@ const MOCK_AUDIT_LOGS = [
   { id: 'AUD-904', timestamp: '2025-06-04T08:02:00Z', user: 'James Whitfield', role: 'CEO', action: 'MFA Login Verified', ip: '192.168.1.50', status: 'Success' },
   { id: 'AUD-905', timestamp: '2025-06-04T07:22:00Z', user: 'Patricia Chen', role: 'CNO', action: 'Auto-Scheduling Grid Published', ip: '192.168.20.108', status: 'Success' },
   { id: 'AUD-906', timestamp: '2025-06-04T07:05:00Z', user: 'Patricia Chen', role: 'CNO', action: 'MFA Login Verified', ip: '192.168.20.108', status: 'Success' },
-  { id: 'AUD-907', timestamp: '2025-06-03T18:14:00Z', user: 'Unknown IP', role: 'Guest', action: 'Failed Login Attempt (james@hyphene.health)', ip: '198.51.100.12', status: 'Blocked' }
+  { id: 'AUD-907', timestamp: '2025-06-03T18:14:00Z', user: 'Unknown IP', role: 'Guest', action: 'Failed Login Attempt (james@hyphen.com)', ip: '198.51.100.12', status: 'Blocked' }
 ];
 
 const AuditLogs: React.FC = () => {

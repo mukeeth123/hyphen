@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { User, Mail, Lock, Building2, Phone, ChevronLeft, CheckCircle, Eye, EyeOff } from 'lucide-react';
+import { useAuthStore } from '../../store/authStore';
 import { toast } from 'sonner';
 
 const SignupPage: React.FC = () => {
@@ -19,6 +20,8 @@ const SignupPage: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const { signup } = useAuthStore();
+
   const validate = () => {
     const e: Record<string, string> = {};
     if (!form.name) e.name = 'Full name is required';
@@ -36,10 +39,22 @@ const SignupPage: React.FC = () => {
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
     setErrors({});
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 1800));
-    setIsLoading(false);
-    setSubmitted(true);
-    toast.success('Access request submitted! Our team will review within 1 business day.');
+    try {
+      await signup({
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        organization: form.organization,
+        role: form.role as any,
+        password: form.password,
+      });
+      setSubmitted(true);
+      toast.success('Access approved and account provisioned successfully!');
+    } catch (err: any) {
+      toast.error(err.message || 'Signup failed');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleChange = (field: string, value: string) => {
@@ -57,17 +72,17 @@ const SignupPage: React.FC = () => {
           >
             <CheckCircle size={36} className="text-green-400" />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-3">Request Received!</h2>
+          <h2 className="text-2xl font-bold text-white mb-3">Account Provisioned!</h2>
           <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
-            Thank you, {form.name.split(' ')[0]}. Your access request for{' '}
-            <strong className="text-white">{form.organization}</strong> has been submitted.
-            Our enterprise team will review and provision your account within 1 business day.
+            Welcome to HYPHENE HealthOS, {form.name.split(' ')[0]}! Your account for{' '}
+            <strong className="text-white">{form.organization}</strong> as a{' '}
+            <strong className="text-blue-400">{form.role}</strong> has been successfully set up with role-based portal access.
           </p>
           <p className="text-xs mb-6" style={{ color: 'var(--text-muted)' }}>
-            A confirmation has been sent to <strong style={{ color: 'var(--hyphene-blue)' }}>{form.email}</strong>
+            You can now sign in immediately using <strong style={{ color: 'var(--hyphene-blue)' }}>{form.email}</strong>
           </p>
-          <button onClick={() => navigate('/auth/login')} className="btn-primary">
-            Back to Sign In
+          <button onClick={() => navigate('/auth/login')} className="btn-primary w-full justify-center">
+            Sign In Now
           </button>
         </div>
       </div>
@@ -101,10 +116,9 @@ const SignupPage: React.FC = () => {
                   Full Name *
                 </label>
                 <div className="relative">
-                  <User size={13} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
                   <input
                     type="text"
-                    className={`input-field pl-8 ${errors.name ? 'border-red-500' : ''}`}
+                    className={`input-field ${errors.name ? 'border-red-500' : ''}`}
                     placeholder="Dr. Jane Smith"
                     value={form.name}
                     onChange={(e) => handleChange('name', e.target.value)}
@@ -118,11 +132,10 @@ const SignupPage: React.FC = () => {
                   Work Email *
                 </label>
                 <div className="relative">
-                  <Mail size={13} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
                   <input
                     type="email"
-                    className={`input-field pl-8 ${errors.email ? 'border-red-500' : ''}`}
-                    placeholder="jane@hospital.org"
+                    className={`input-field ${errors.email ? 'border-red-500' : ''}`}
+                    placeholder="jane@hyphen.com"
                     value={form.email}
                     onChange={(e) => handleChange('email', e.target.value)}
                   />
@@ -137,10 +150,9 @@ const SignupPage: React.FC = () => {
                   Organization *
                 </label>
                 <div className="relative">
-                  <Building2 size={13} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
                   <input
                     type="text"
-                    className={`input-field pl-8 ${errors.organization ? 'border-red-500' : ''}`}
+                    className={`input-field ${errors.organization ? 'border-red-500' : ''}`}
                     placeholder="City General Hospital"
                     value={form.organization}
                     onChange={(e) => handleChange('organization', e.target.value)}
@@ -154,10 +166,9 @@ const SignupPage: React.FC = () => {
                   Phone
                 </label>
                 <div className="relative">
-                  <Phone size={13} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
                   <input
                     type="tel"
-                    className="input-field pl-8"
+                    className="input-field"
                     placeholder="+1 (415) 555-0100"
                     value={form.phone}
                     onChange={(e) => handleChange('phone', e.target.value)}
@@ -177,14 +188,16 @@ const SignupPage: React.FC = () => {
                 style={{ background: 'var(--surface-raised)' }}
               >
                 <option value="">Select your role...</option>
-                <option value="cfo">CFO / Finance Leader</option>
-                <option value="cno">CNO / Nursing Leader</option>
-                <option value="rcm_director">Revenue Cycle Director</option>
-                <option value="billing_manager">Billing Manager</option>
-                <option value="nurse_manager">Nurse Manager / Supervisor</option>
-                <option value="analyst">Revenue Cycle Analyst</option>
-                <option value="it_admin">IT Administrator</option>
-                <option value="other">Other</option>
+                <option value="CEO">CEO / Enterprise Leader</option>
+                <option value="COO">COO / Operations Leader</option>
+                <option value="CNO">CNO / Nursing Leader</option>
+                <option value="Revenue Director">Revenue Cycle Director</option>
+                <option value="Billing Manager">Billing Manager</option>
+                <option value="Nurse Manager">Nurse Manager</option>
+                <option value="Workforce Planner">Workforce Planner</option>
+                <option value="Claims Analyst">Claims Analyst</option>
+                <option value="Medical Coder">Medical Coder</option>
+                <option value="Staff Nurse">Staff Nurse</option>
               </select>
               {errors.role && <p className="text-red-400 text-xs mt-1">{errors.role}</p>}
             </div>
@@ -195,10 +208,10 @@ const SignupPage: React.FC = () => {
                   Password *
                 </label>
                 <div className="relative">
-                  <Lock size={13} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    className={`input-field pl-8 pr-8 ${errors.password ? 'border-red-500' : ''}`}
+                    className={`input-field ${errors.password ? 'border-red-500' : ''}`}
+                    style={{ paddingRight: '32px' }}
                     placeholder="Min. 8 characters"
                     value={form.password}
                     onChange={(e) => handleChange('password', e.target.value)}
@@ -220,10 +233,9 @@ const SignupPage: React.FC = () => {
                   Confirm Password *
                 </label>
                 <div className="relative">
-                  <Lock size={13} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    className={`input-field pl-8 ${errors.confirmPassword ? 'border-red-500' : ''}`}
+                    className={`input-field ${errors.confirmPassword ? 'border-red-500' : ''}`}
                     placeholder="Repeat password"
                     value={form.confirmPassword}
                     onChange={(e) => handleChange('confirmPassword', e.target.value)}

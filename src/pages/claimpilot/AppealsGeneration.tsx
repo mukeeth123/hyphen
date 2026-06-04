@@ -78,7 +78,7 @@ Sincerely,
 
 Angela Russo
 Billing Manager, HYPHENE Health System
-Email: angela@hyphene.health`
+Email: angela@hyphen.com`
       );
       toast.success('AI appeal letter generated successfully!');
     }, 1200);

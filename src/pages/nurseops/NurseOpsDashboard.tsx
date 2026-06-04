@@ -150,9 +150,6 @@ const NurseOpsDashboard: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="bg-white px-2 py-1 rounded-xl shadow-md flex items-center justify-center border border-white/10">
-            <img src="/NursePilot.png" alt="NurseOps" className="h-11 object-contain" />
-          </div>
           <div>
             <h1 className="text-2xl font-bold text-white">NurseOps Command Center</h1>
             <p className="text-slate-400 text-sm mt-0.5">AI-Powered Workforce Intelligence · Real-time Staffing Visibility</p>

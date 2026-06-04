@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import AppShell from './components/layout/AppShell';
 import { useAuthStore } from './store/authStore';
@@ -104,9 +104,17 @@ const PlaceholderPage: React.FC<PlaceholderProps> = ({ title, description, modul
 // ─── Guard Components ────────────────────────────────────────────────────────
 const AuthGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, mfaPending } = useAuthStore();
+  const location = useLocation();
 
   if (!isAuthenticated && !mfaPending) {
-    return <Navigate to="/auth/login" replace />;
+    const path = location.pathname + location.search;
+    let portalName = '';
+    if (path.startsWith('/claimpilot')) portalName = 'ClaimPilot';
+    else if (path.startsWith('/nurseops')) portalName = 'NurseOps';
+    else if (path.startsWith('/executive')) portalName = 'Executive Command';
+
+    const loginUrl = `/auth/login?redirect=${encodeURIComponent(path)}${portalName ? `&portal=${encodeURIComponent(portalName)}` : ''}`;
+    return <Navigate to={loginUrl} replace />;
   }
 
   if (mfaPending) {
@@ -114,6 +122,16 @@ const AuthGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   }
 
   return <>{children}</>;
+};
+
+const RoleGuard: React.FC<{ requiredPermission: string }> = ({ requiredPermission }) => {
+  const { user } = useAuthStore();
+
+  if (!user || !user.permissions?.includes(requiredPermission)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <Outlet />;
 };
 
 const App: React.FC = () => {
@@ -137,144 +155,126 @@ const App: React.FC = () => {
         <Route path="/auth/signup" element={<SignupPage />} />
         <Route path="/auth/mfa" element={<MFAPage />} />
 
-        {/* Home Route: Portal Selection Hub */}
+        {/* Home Route: Portal Selection Hub (Unprotected) */}
+        <Route path="/" element={<PortalHub />} />
+
+        {/* Executive command center wrapped in RoleGuard */}
         <Route
-          path="/"
           element={
             <AuthGuard>
-              <PortalHub />
+              <RoleGuard requiredPermission="executive:read" />
             </AuthGuard>
           }
-        />
-
-        {/* Executive command center wrapped in AppShell */}
-        <Route
-          path="/executive"
-          element={
-            <AuthGuard>
+        >
+          <Route
+            path="/executive"
+            element={
               <AppShell>
                 <ExecutiveDashboard />
               </AppShell>
-            </AuthGuard>
-          }
-        />
+            }
+          />
+        </Route>
 
+        {/* ClaimPilot routes wrapped in RoleGuard */}
         <Route
-          path="/claimpilot"
           element={
             <AuthGuard>
+              <RoleGuard requiredPermission="claimpilot:read" />
+            </AuthGuard>
+          }
+        >
+          <Route
+            path="/claimpilot"
+            element={
               <AppShell>
                 <ClaimPilotDashboard />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/coding"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/coding"
+            element={
               <AppShell>
                 <CodingAssistant />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/scrubbing"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/scrubbing"
+            element={
               <AppShell>
                 <ClaimScrubbing />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/denial-prediction"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/denial-prediction"
+            element={
               <AppShell>
                 <DenialPrediction />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/appeals"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/appeals"
+            element={
               <AppShell>
                 <AppealsGeneration />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/ar-followup"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/ar-followup"
+            element={
               <AppShell>
                 <ARFollowUp />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/revenue-analytics"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/revenue-analytics"
+            element={
               <AppShell>
                 <RevenueAnalytics />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/payer-intelligence"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/payer-intelligence"
+            element={
               <AppShell>
                 <PayerIntelligence />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/fraud-detection"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/fraud-detection"
+            element={
               <AppShell>
                 <FraudDetection />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/coverage-verification"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/coverage-verification"
+            element={
               <AppShell>
                 <CoverageVerification />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/patient-journey"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/patient-journey"
+            element={
               <AppShell>
                 <PatientJourney />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-
-        {/* ClaimPilot other routes */}
-        <Route
-          path="/claimpilot/preauth"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/preauth"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Pre-Authorization Monitoring"
@@ -282,13 +282,11 @@ const App: React.FC = () => {
                   module="claimpilot"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/claim-lifecycle"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/claim-lifecycle"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Claim Lifecycle Tracking"
@@ -296,13 +294,11 @@ const App: React.FC = () => {
                   module="claimpilot"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/underpayment"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/underpayment"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Underpayment Detection"
@@ -310,13 +306,11 @@ const App: React.FC = () => {
                   module="claimpilot"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/claimpilot/leakage"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/claimpilot/leakage"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Revenue Leakage Detection"
@@ -324,87 +318,77 @@ const App: React.FC = () => {
                   module="claimpilot"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
+            }
+          />
+        </Route>
 
-        {/* NurseOps routes */}
+        {/* NurseOps routes wrapped in RoleGuard */}
         <Route
-          path="/nurseops"
           element={
             <AuthGuard>
+              <RoleGuard requiredPermission="nurseops:read" />
+            </AuthGuard>
+          }
+        >
+          <Route
+            path="/nurseops"
+            element={
               <AppShell>
                 <NurseOpsDashboard />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/scheduling"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/scheduling"
+            element={
               <AppShell>
                 <AIScheduling />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/forecasting"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/forecasting"
+            element={
               <AppShell>
                 <DemandForecasting />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/burnout"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/burnout"
+            element={
               <AppShell>
                 <BurnoutIntelligence />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/coverage"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/coverage"
+            element={
               <AppShell>
                 <CoverageMonitoring />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/analytics"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/analytics"
+            element={
               <AppShell>
                 <WorkforceAnalytics />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/retention"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/retention"
+            element={
               <AppShell>
                 <StaffRetention />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-
-        {/* NurseOps other sub-routes */}
-        <Route
-          path="/nurseops/shift-swaps"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/shift-swaps"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Shift Swaps Management"
@@ -412,13 +396,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/float-pool"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/float-pool"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Float Pool Optimization"
@@ -426,13 +408,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/overtime"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/overtime"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Overtime Reduction"
@@ -440,13 +420,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/skill-mix"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/skill-mix"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Skill Mix Optimization"
@@ -454,13 +432,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/attrition"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/attrition"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Attrition Prediction"
@@ -468,13 +444,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/fatigue"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/fatigue"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Fatigue Detection"
@@ -482,13 +456,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/callout"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/callout"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Call-Out Prediction"
@@ -496,13 +468,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/cost"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/cost"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Staffing Cost Analytics"
@@ -510,13 +480,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/satisfaction"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/satisfaction"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Nurse Satisfaction"
@@ -524,13 +492,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/agency-spend"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/agency-spend"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Agency Spend Reduction"
@@ -538,13 +504,11 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
-        <Route
-          path="/nurseops/compliance"
-          element={
-            <AuthGuard>
+            }
+          />
+          <Route
+            path="/nurseops/compliance"
+            element={
               <AppShell>
                 <PlaceholderPage
                   title="Workforce Compliance"
@@ -552,9 +516,9 @@ const App: React.FC = () => {
                   module="nurseops"
                 />
               </AppShell>
-            </AuthGuard>
-          }
-        />
+            }
+          />
+        </Route>
 
         {/* Platform routes */}
         <Route

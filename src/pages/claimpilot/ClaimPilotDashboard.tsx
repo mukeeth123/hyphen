@@ -156,9 +156,6 @@ const ClaimPilotDashboard: React.FC = () => {
       {/* ── Page Header ───────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="bg-white px-2 py-1 rounded-xl shadow-md flex items-center justify-center border border-white/10">
-            <img src="/Claimpilot.png" alt="ClaimPilot" className="h-11 object-contain" />
-          </div>
           <div>
             <h1 className="text-xl font-bold" style={{ color: 'var(--hyphene-blue)' }}>
               ClaimPilot

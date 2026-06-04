@@ -85,7 +85,6 @@ const NAV_SECTIONS: NavSection[] = [
   {
     title: 'CLAIMPILOT',
     module: 'claimpilot',
-    logo: '/Claimpilot.png',
     items: [
       { label: 'Overview', href: '/claimpilot', icon: BarChart3 },
       { label: 'Coding Assistant', href: '/claimpilot/coding', icon: Code2 },
@@ -101,7 +100,6 @@ const NAV_SECTIONS: NavSection[] = [
   {
     title: 'NURSEOPS',
     module: 'nurseops',
-    logo: '/NursePilot.png',
     items: [
       { label: 'Overview', href: '/nurseops', icon: Activity },
       { label: 'AI Scheduling', href: '/nurseops/scheduling', icon: Calendar },
@@ -196,30 +194,30 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, mobileOpen, onMo
         {/* Logo */}
         <div
           className="flex items-center justify-between px-3 py-4 border-b flex-shrink-0"
-          style={{ borderColor: 'var(--surface-border)', minHeight: '64px' }}
+          style={{ borderColor: 'var(--surface-border)', minHeight: '76px' }}
         >
           {!collapsed && (
             <div className="flex items-center gap-2 overflow-hidden pl-1">
-              <div className="bg-white px-2 py-1 rounded-lg flex items-center justify-center shadow-md">
+              <div className="bg-white px-2.5 py-1.5 rounded-lg flex items-center justify-center shadow-md">
                 <img
                   src={logoSrc}
                   alt={logoAlt}
-                  style={{ height: '28px', objectFit: 'contain' }}
+                  style={{ height: '36px', objectFit: 'contain' }}
                 />
               </div>
               <div className="border-l border-white/15 pl-2 ml-1">
-                <p style={{ fontSize: '9px', color: 'var(--text-muted)', letterSpacing: '0.1em', fontWeight: 600 }}>
+                <p style={{ fontSize: '10px', color: 'var(--text-muted)', letterSpacing: '0.1em', fontWeight: 600 }}>
                   {isClaimPilot ? 'CLAIMPILOT' : isNurseOps ? 'NURSEOPS' : 'HEALTHOS'}
                 </p>
               </div>
             </div>
           )}
           {collapsed && (
-            <div className="mx-auto bg-white p-1 rounded-lg flex items-center justify-center shadow-md">
+            <div className="mx-auto bg-white p-1.5 rounded-lg flex items-center justify-center shadow-md">
               <img
                 src={logoSrc}
                 alt={logoAlt}
-                style={{ height: '28px', width: '28px', objectFit: 'contain' }}
+                style={{ height: '36px', width: '36px', objectFit: 'contain' }}
               />
             </div>
           )}

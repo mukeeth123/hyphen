@@ -242,9 +242,6 @@ const CodingAssistant: React.FC = () => {
 
       {/* ── Page Header ───────────────────────────────────────────────────── */}
       <div className="flex items-center gap-4">
-        <div className="bg-white px-2 py-1 rounded-xl shadow-md flex items-center justify-center border border-white/10">
-          <img src="/Claimpilot.png" alt="ClaimPilot" className="h-11 object-contain" />
-        </div>
         <div>
           <h1 className="text-xl font-bold" style={{ color: 'var(--hyphene-blue)' }}>AI Coding Assistant</h1>
           <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>

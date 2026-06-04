@@ -308,6 +308,12 @@ body {
     radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.05) 0%, transparent 50%),
     linear-gradient(135deg, #070C15 0%, #0F1623 50%, #0A1020 100%);
 }
+.light .auth-bg {
+  background: 
+    radial-gradient(ellipse at 20% 50%, rgba(59,158,212,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(59,158,212,0.04) 0%, transparent 50%),
+    linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 50%, #E2E8F0 100%) !important;
+}
 
 .auth-card {
   background: rgba(21, 30, 45, 0.9);
@@ -315,6 +321,11 @@ body {
   border: 1px solid rgba(30, 45, 69, 0.9);
   border-radius: 16px;
   box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 40px rgba(59,158,212,0.08);
+}
+.light .auth-card {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.04), 0 0 40px rgba(59,158,212,0.03) !important;
 }
 
 /* ─── MFA Input ─── */
@@ -573,6 +584,22 @@ body {
 .light .text-slate-300 { color: var(--text-secondary) !important; }
 .light .text-\[\#f0f4ff\] { color: var(--text-primary) !important; }
 .light .text-\[\#8a9bc0\] { color: var(--text-secondary) !important; }
+
+/* Improve contrast for middle-range gray text in dark mode (default) */
+.text-slate-500 { color: #8a9bc0 !important; }
+.text-gray-500 { color: #8a9bc0 !important; }
+.text-slate-600 { color: #8a9bc0 !important; }
+
+/* Remap middle-range text colors back to dark colors in light mode */
+.light .text-slate-500 { color: var(--text-muted) !important; }
+.light .text-gray-500 { color: var(--text-muted) !important; }
+.light .text-slate-600 { color: var(--text-secondary) !important; }
+
+/* Select dropdown option styling for consistent dark/light mode contrast */
+select option {
+  background-color: var(--surface-raised) !important;
+  color: var(--text-primary) !important;
+}
 
 /* Keep white text inside buttons, badges, active states, and colored background containers */
 .light button .text-white,
