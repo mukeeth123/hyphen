@@ -20,7 +20,7 @@ const RETENTION_FACTORS = [
   { factor: 'Consecutive Overtime', percentage: 42, color: '#EF4444' },
   { factor: 'Low Satisfaction Score', percentage: 28, color: '#F59E0B' },
   { factor: 'Tenure Burnout (2-3 Yrs)', percentage: 18, color: '#3B82F6' },
-  { factor: 'Lack of Peer Support', percentage: 12, color: '#8B5CF6' }
+  { factor: 'Lack of Peer Support', percentage: 12, color: '#0ea5e9' }
 ];
 
 const MOCK_RISK_NURSES = [
@@ -159,7 +159,7 @@ const StaffRetention: React.FC = () => {
                             e.stopPropagation();
                             handleApplyIntervention(n.name);
                           }}
-                          className="px-2.5 py-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 text-xs font-semibold rounded-lg border border-purple-500/20 transition-all"
+                          className="px-2.5 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs font-semibold rounded-lg border border-blue-500/20 transition-all"
                         >
                           Intervene
                         </button>
@@ -176,7 +176,7 @@ const StaffRetention: React.FC = () => {
           {/* ROI Calculator */}
           <div className="glass-card p-6 space-y-4">
             <div className="flex items-center gap-2">
-              <Calculator size={18} className="text-purple-400" />
+              <Calculator size={18} className="text-blue-400" />
               <h3 className="text-md font-semibold text-white">Retention ROI Calculator</h3>
             </div>
 

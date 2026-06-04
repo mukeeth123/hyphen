@@ -134,15 +134,15 @@ const WorkforceAnalytics: React.FC = () => {
       <div
         className="rounded-xl p-4 flex items-start gap-3 border"
         style={{
-          background: 'rgba(124,58,237,0.08)',
-          borderColor: 'rgba(124,58,237,0.2)'
+          background: 'rgba(59,158,212,0.08)',
+          borderColor: 'rgba(59,158,212,0.2)'
         }}
       >
-        <Sparkles size={16} className="text-purple-400 mt-0.5 flex-shrink-0" />
+        <Sparkles size={16} className="text-blue-400 mt-0.5 flex-shrink-0" />
         <div>
           <p className="text-sm font-semibold text-white">AI Optimization Insight</p>
           <p className="text-xs text-gray-400 mt-0.5">
-            Nursing satisfaction metrics have risen <strong className="text-purple-300">+12%</strong> since the rollout of the automated shift-swap tool.
+            Nursing satisfaction metrics have risen <strong className="text-blue-300">+12%</strong> since the rollout of the automated shift-swap tool.
             However, Med-Surg floors show elevated turnover risk due to localized scheduling overlaps.
           </p>
         </div>
@@ -190,7 +190,7 @@ const WorkforceAnalytics: React.FC = () => {
                 <XAxis dataKey="week" stroke="#8A9BC0" fontSize={9} />
                 <YAxis stroke="#8A9BC0" fontSize={9} />
                 <Tooltip contentStyle={{ background: '#151E2D', border: '1px solid rgba(255,255,255,0.1)', color: '#F0F4FF' }} />
-                <Line type="monotone" dataKey="hours" stroke="#7C3AED" strokeWidth={2} activeDot={{ r: 4 }} />
+                <Line type="monotone" dataKey="hours" stroke="#3B9ED4" strokeWidth={2} activeDot={{ r: 4 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>

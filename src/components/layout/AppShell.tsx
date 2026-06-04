@@ -357,11 +357,8 @@ const Sidebar: React.FC<SidebarProps> = ({ collapsed, onToggle, mobileOpen, onMo
               <div
                 className="flex items-center gap-2 rounded-lg px-3 py-2"
                 style={{
-                  background:
-                    activeModule === 'claimpilot'
-                      ? 'rgba(59,158,212,0.08)'
-                      : 'rgba(124,58,237,0.08)',
-                  border: `1px solid ${activeModule === 'claimpilot' ? 'rgba(59,158,212,0.2)' : 'rgba(124,58,237,0.2)'}`,
+                  background: 'rgba(59,158,212,0.08)',
+                  border: '1px solid rgba(59,158,212,0.2)',
                 }}
               >
                 <div

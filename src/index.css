@@ -23,9 +23,9 @@
   --claimpilot: #3B9ED4;
   --claimpilot-dark: #2980B9;
   --claimpilot-light: #6BBFE0;
-  --nurseops: #7C3AED;
-  --nurseops-dark: #6D28D9;
-  --nurseops-light: #A78BFA;
+  --nurseops: #3B9ED4;
+  --nurseops-dark: #2980B9;
+  --nurseops-light: #6BBFE0;
 }
 
 * {
@@ -111,7 +111,7 @@ body {
   background-clip: text;
 }
 .gradient-text-nurseops {
-  background: linear-gradient(135deg, #7C3AED, #A78BFA);
+  background: linear-gradient(135deg, #3B9ED4, #6BBFE0);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -154,9 +154,9 @@ body {
   border: 1px solid rgba(59,158,212,0.2);
 }
 .sidebar-item.active-nurseops {
-  background: rgba(124,58,237,0.12);
-  color: #A78BFA;
-  border: 1px solid rgba(124,58,237,0.2);
+  background: rgba(59,158,212,0.12);
+  color: var(--nurseops);
+  border: 1px solid rgba(59,158,212,0.2);
 }
 
 /* ─── Header ─── */
@@ -359,7 +359,7 @@ body {
   background: linear-gradient(90deg, #2980B9, #3B9ED4);
 }
 .progress-fill-nurseops {
-  background: linear-gradient(90deg, #6D28D9, #7C3AED);
+  background: linear-gradient(90deg, #2980B9, #3B9ED4);
 }
 .progress-fill-success {
   background: linear-gradient(90deg, #16A34A, #22C55E);
@@ -550,9 +550,9 @@ body {
   --claimpilot: #0284C7;
   --claimpilot-dark: #0369A1;
   --claimpilot-light: #38BDF8;
-  --nurseops: #7C3AED;
-  --nurseops-dark: #5B21B6;
-  --nurseops-light: #C084FC;
+  --nurseops: #0284C7;
+  --nurseops-dark: #0369A1;
+  --nurseops-light: #38BDF8;
 }
 
 /* Base body transitions and light mode scrollbar */
@@ -735,9 +735,9 @@ body {
 }
 
 .light .sidebar-item.active-nurseops {
-  background: rgba(124,58,237,0.1);
+  background: rgba(59,158,212,0.1);
   color: var(--nurseops);
-  border: 1px solid rgba(124,58,237,0.15);
+  border: 1px solid rgba(59,158,212,0.15);
 }
 
 /* Header & AI Drawer overrides */
@@ -793,7 +793,7 @@ body {
   background-color: rgba(2, 132, 199, 0.1) !important;
 }
 .light .bg-\[\#7c3aed\]\/10 {
-  background-color: rgba(109, 40, 217, 0.1) !important;
+  background-color: rgba(2, 132, 199, 0.1) !important;
 }
 .light .bg-\[\#f59e0b\]\/10 {
   background-color: rgba(217, 119, 6, 0.1) !important;
@@ -802,7 +802,7 @@ body {
   border-color: rgba(2, 132, 199, 0.25) !important;
 }
 .light .border-\[\#7c3aed\]\/20 {
-  border-color: rgba(109, 40, 217, 0.25) !important;
+  border-color: rgba(2, 132, 199, 0.25) !important;
 }
 .light .border-\[\#f59e0b\]\/20 {
   border-color: rgba(217, 119, 6, 0.25) !important;
@@ -820,13 +820,13 @@ body {
 }
 
 .light .from-\[\#7c3aed\]\/20 {
-  --tw-gradient-from: rgba(109, 40, 217, 0.12) !important;
+  --tw-gradient-from: rgba(2, 132, 199, 0.12) !important;
 }
 .light .to-\[\#7c3aed\]\/10 {
-  --tw-gradient-to: rgba(109, 40, 217, 0.06) !important;
+  --tw-gradient-to: rgba(2, 132, 199, 0.06) !important;
 }
 .light .border-\[\#7c3aed\]\/30 {
-  border-color: rgba(109, 40, 217, 0.3) !important;
+  border-color: rgba(2, 132, 199, 0.3) !important;
 }
 
 .light .from-\[\#f59e0b\]\/20 {
@@ -837,6 +837,71 @@ body {
 }
 .light .border-\[\#f59e0b\]\/30 {
   border-color: rgba(217, 119, 6, 0.3) !important;
+}
+
+/* Wildcard slate background mappings in light mode for widgets and details containers */
+.light [class*="bg-slate-"],
+.light [class*="from-slate-"],
+.light [class*="to-slate-"],
+.light [class*="bg-zinc-"],
+.light [class*="bg-gray-"],
+.light [class*="bg-white/5"],
+.light [class*="bg-white/10"],
+.light [class*="bg-white/3"],
+.light [class*="bg-white/2"] {
+  background-color: var(--surface-raised) !important;
+  --tw-gradient-from: var(--surface-raised) !important;
+  --tw-gradient-to: var(--surface-raised) !important;
+}
+
+/* Hover background states in light mode */
+.light [class*="hover:bg-slate-"],
+.light [class*="hover:bg-white/"] {
+  background-color: var(--surface-hover) !important;
+}
+
+/* Recharts tooltips labels and values visibility fixes in light mode */
+.light .recharts-default-tooltip .recharts-tooltip-label,
+.light .recharts-default-tooltip .recharts-tooltip-item,
+.light .recharts-default-tooltip .recharts-tooltip-item * {
+  color: var(--text-primary) !important;
+}
+
+/* Dynamically map all Tailwind purple and violet colors to blue across the entire platform */
+[class*="text-purple-"],
+[class*="text-violet-"] {
+  color: var(--claimpilot) !important;
+}
+
+[class*="bg-purple-"],
+[class*="bg-violet-"],
+[class*="from-purple-"],
+[class*="from-violet-"],
+[class*="to-purple-"],
+[class*="to-violet-"] {
+  background-color: var(--claimpilot) !important;
+  background-image: none !important;
+}
+
+/* Specific opacity button/badge values (e.g. bg-purple-500/20) */
+[class*="bg-purple-"][class*="/20"],
+[class*="bg-violet-"][class*="/20"] {
+  background-color: rgba(59, 158, 212, 0.15) !important;
+}
+
+[class*="bg-purple-"][class*="/10"],
+[class*="bg-violet-"][class*="/10"] {
+  background-color: rgba(59, 158, 212, 0.08) !important;
+}
+
+[class*="hover:bg-purple-"],
+[class*="hover:bg-violet-"] {
+  background-color: var(--claimpilot-dark) !important;
+}
+
+[class*="border-purple-"],
+[class*="border-violet-"] {
+  border-color: var(--claimpilot) !important;
 }
 
 

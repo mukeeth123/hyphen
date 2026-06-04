@@ -85,11 +85,11 @@ const PlaceholderPage: React.FC<PlaceholderProps> = ({ title, description, modul
       <div
         className="rounded-xl p-6 flex items-start gap-4 border"
         style={{
-          background: module === 'claimpilot' ? 'rgba(59,158,212,0.08)' : 'rgba(124,58,237,0.08)',
-          borderColor: module === 'claimpilot' ? 'rgba(59,158,212,0.2)' : 'rgba(124,58,237,0.2)'
+          background: 'rgba(59,158,212,0.08)',
+          borderColor: 'rgba(59,158,212,0.2)'
         }}
       >
-        <Sparkles size={20} className={module === 'claimpilot' ? 'text-blue-400' : 'text-purple-400'} />
+        <Sparkles size={20} className="text-blue-400" />
         <div>
           <h4 className="text-md font-semibold text-white">AI Automation Enabled</h4>
           <p className="text-sm text-gray-400 mt-1">

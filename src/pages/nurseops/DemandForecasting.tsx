@@ -120,7 +120,7 @@ const DemandForecasting: React.FC = () => {
         {[
           { label: 'Next 7 Days Census', value: '342', icon: <Users size={18} />, color: 'blue', sub: '+3.2% vs last week' },
           { label: 'Predicted Staffing Need', value: '91', icon: <Target size={18} />, color: 'green', sub: 'FTE for optimal coverage' },
-          { label: 'Forecast Accuracy', value: '94.1%', icon: <TrendingUp size={18} />, color: 'purple', sub: 'Last 12-week rolling' },
+          { label: 'Forecast Accuracy', value: '94.1%', icon: <TrendingUp size={18} />, color: 'blue', sub: 'Last 12-week rolling' },
           { label: 'Alert Units', value: '3', icon: <AlertTriangle size={18} />, color: 'red', sub: 'Gap exceeds threshold' },
         ].map((k) => (
           <div key={k.label} className="kpi-card">
@@ -158,8 +158,8 @@ const DemandForecasting: React.FC = () => {
                 <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="ciGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#a855f7" stopOpacity={0.15} />
-                <stop offset="95%" stopColor="#a855f7" stopOpacity={0.05} />
+                <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.15} />
+                <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.05} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
@@ -174,7 +174,7 @@ const DemandForecasting: React.FC = () => {
             {/* Actual */}
             <Area type="monotone" dataKey="actual" stroke="#3b82f6" strokeWidth={2.5} fill="url(#actualGrad)" name="Actual Census" dot={{ fill: '#3b82f6', r: 3 }} connectNulls={false} />
             {/* Forecast */}
-            <Area type="monotone" dataKey="forecast" stroke="#a855f7" strokeWidth={2} strokeDasharray="6 3" fill="none" name="Forecast" dot={{ fill: '#a855f7', r: 3 }} />
+            <Area type="monotone" dataKey="forecast" stroke="#38bdf8" strokeWidth={2} strokeDasharray="6 3" fill="none" name="Forecast" dot={{ fill: '#38bdf8', r: 3 }} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

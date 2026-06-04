@@ -26,7 +26,7 @@ const PlaceholderPage: React.FC<PlaceholderPageProps> = ({
   const gradientBg = isClaimPilot
     ? 'rgba(59,158,212,0.05)'
     : isNurseOps
-    ? 'rgba(124,58,237,0.05)'
+    ? 'rgba(59,158,212,0.05)'
     : 'rgba(59,158,212,0.05)';
 
   return (
@@ -63,7 +63,7 @@ const PlaceholderPage: React.FC<PlaceholderPageProps> = ({
         <button
           onClick={() => navigate('/')}
           className="btn-primary"
-          style={isNurseOps ? { background: 'linear-gradient(135deg, #6D28D9, #7C3AED)' } : {}}
+          style={isNurseOps ? { background: 'linear-gradient(135deg, #2980B9, #3B9ED4)' } : {}}
         >
           Return to Dashboard
         </button>

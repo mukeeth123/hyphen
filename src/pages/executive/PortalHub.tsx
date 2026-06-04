@@ -140,12 +140,12 @@ const PortalHub: React.FC = () => {
           {/* NurseOps Card */}
           <div 
             onClick={() => navigate('/nurseops')}
-            className="group relative rounded-2xl border border-white/5 bg-[#0f1623]/80 p-8 cursor-pointer overflow-hidden transition-all duration-300 hover:border-[#7c3aed]/30 hover:bg-[#151e2d]/90 hover:-translate-y-1 shadow-2xl flex flex-col justify-between min-h-[380px]"
+            className="group relative rounded-2xl border border-white/5 bg-[#0f1623]/80 p-8 cursor-pointer overflow-hidden transition-all duration-300 hover:border-[#3B9ED4]/30 hover:bg-[#151e2d]/90 hover:-translate-y-1 shadow-2xl flex flex-col justify-between min-h-[380px]"
           >
             {/* Hover Glow Effect */}
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
               style={{
-                background: 'radial-gradient(circle at 50% 0%, rgba(124,58,237,0.08) 0%, transparent 60%)',
+                background: 'radial-gradient(circle at 50% 0%, rgba(59,158,212,0.08) 0%, transparent 60%)',
               }}
             />
             
@@ -154,12 +154,12 @@ const PortalHub: React.FC = () => {
                 <div className="bg-white p-2.5 rounded-xl border border-white/10 shadow-md">
                   <img src="/NursePilot.png" alt="NurseOps" className="h-14 object-contain" />
                 </div>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#7c3aed]/10 text-[#a78bfa] border border-[#7c3aed]/20">
+                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[#3B9ED4]/10 text-[#3B9ED4] border border-[#3B9ED4]/20">
                   Workforce AI
                 </span>
               </div>
               
-              <h2 className="text-2xl font-bold text-white mb-3 group-hover:text-[#a78bfa] transition-colors">
+              <h2 className="text-2xl font-bold text-white mb-3 group-hover:text-[#3B9ED4] transition-colors">
                 NurseOps
               </h2>
               
@@ -180,7 +180,7 @@ const PortalHub: React.FC = () => {
                 </div>
               </div>
 
-              <button className="w-full py-3 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-[#7c3aed]/20 to-[#7c3aed]/10 hover:from-[#7c3aed] hover:to-[#6d28d9] hover:text-white border border-[#7c3aed]/30 hover:border-[#7c3aed] transition-all flex items-center justify-center gap-2 group-hover:shadow-[0_0_20px_rgba(124,58,237,0.25)] text-[#a78bfa]">
+              <button className="w-full py-3 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-[#3B9ED4]/20 to-[#3B9ED4]/10 hover:from-[#3B9ED4] hover:to-[#2b8cc2] hover:text-white border border-[#3B9ED4]/30 hover:border-[#3B9ED4] transition-all flex items-center justify-center gap-2 group-hover:shadow-[0_0_20px_rgba(59,158,212,0.25)] text-[#3B9ED4]">
                 Enter Platform
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </button>

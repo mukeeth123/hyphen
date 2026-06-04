@@ -262,7 +262,7 @@ const AIScheduling: React.FC = () => {
               <div className="flex flex-wrap gap-2">
                 {selectedData.nurses.map((n, i) => (
                   <div key={i} className="flex items-center gap-2 bg-slate-700/50 rounded-xl px-3 py-1.5">
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold">
+                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold">
                       {n[0]}
                     </div>
                     <span className="text-xs text-slate-300">{n}</span>

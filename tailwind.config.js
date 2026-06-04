@@ -44,7 +44,7 @@ export default {
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'claimpilot-gradient': 'linear-gradient(135deg, #1B2A4A 0%, #3B9ED4 100%)',
-        'nurseops-gradient': 'linear-gradient(135deg, #1B2A4A 0%, #7C3AED 100%)',
+        'nurseops-gradient': 'linear-gradient(135deg, #1B2A4A 0%, #3B9ED4 100%)',
         'hyphene-gradient': 'linear-gradient(135deg, #0F1623 0%, #1B2A4A 50%, #3B9ED4 100%)',
         'card-gradient': 'linear-gradient(135deg, rgba(21,30,45,0.9) 0%, rgba(26,36,56,0.8) 100%)',
       },

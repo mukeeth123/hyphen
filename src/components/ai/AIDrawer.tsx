@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   Sparkles,
   X,
@@ -10,6 +11,11 @@ import {
   Mail,
   Bot,
   ChevronRight,
+  AlertTriangle,
+  DollarSign,
+  Briefcase,
+  TrendingDown,
+  UserCheck,
 } from 'lucide-react';
 import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
@@ -21,245 +27,289 @@ interface Message {
   timestamp: Date;
 }
 
-const QUICK_ACTIONS = [
-  { id: 'explain', label: 'Explain Dashboard', icon: BarChart3, color: 'text-blue-400' },
-  { id: 'appeal', label: 'Generate Claim Appeal', icon: FileText, color: 'text-green-400' },
-  { id: 'staffing', label: 'Staffing Report', icon: Users, color: 'text-purple-400' },
-  { id: 'executive', label: 'Executive Summary', icon: Zap, color: 'text-yellow-400' },
-  { id: 'email', label: 'Generate Email', icon: Mail, color: 'text-pink-400' },
-];
-
-const MOCK_RESPONSES: Record<string, string> = {
-  explain: `**Dashboard Overview — HYPHENE HealthOS Executive Command Center**
-
-Your current platform is performing at **94.2% efficiency** across all monitored revenue cycle and workforce operations. Here's what the key metrics are telling us:
-
-**Revenue Cycle (ClaimPilot):**
-- Clean claim rate is at **97.3%**, up 2.1% from last month — this means fewer rejections on first submission, directly reducing AR days.
-- First-pass resolution rate is **89.4%**, driven by the AI coding assistant's 99.1% ICD-10 accuracy.
-- Denial rate dropped to **4.2%** (industry avg is 9.5%), saving approximately **$1.2M/month** in rework costs.
-- 47 claims are currently in the appeals pipeline, with an estimated recovery of **$342,000**.
-
-**Workforce (NurseOps):**
-- Current nurse utilization sits at **87.3%** — within optimal range. ICU is slightly overstaffed (+12%), while Med-Surg is -8% for tomorrow's morning shift.
-- Burnout risk flags: 3 nurses at HIGH risk, 12 at MEDIUM. Recommend reviewing schedules to cap weekly hours at 48.
-- Agency spend this month: **$234,000** — on track to reduce by 18% vs. last quarter through optimized float pool deployment.
-
-**Action Recommendations:**
-1. Review the 47 open appeals — 83% have strong approval probability per AI analysis.
-2. Reassign 2 ICU nurses to Med-Surg for tomorrow 06:00–14:00 shift.
-3. Run the Aetna underpayment analysis — AI estimates **$2.3M** in recoverable underpayments.
-
-Would you like me to drill into any of these areas?`,
-
-  appeal: `**AI-Generated Claim Appeal — Sample**
-
----
-**Claim ID:** CLM-2026-048291
-**Patient:** [REDACTED]
-**Service Date:** May 14, 2026
-**Billed Amount:** $18,420.00
-**Denied Amount:** $18,420.00
-**Denial Reason Code:** CO-50 (Services not deemed medically necessary)
-**Payer:** Aetna Commercial PPO
-
----
-
-**To:** Aetna Appeals Department
-**From:** City General Hospital — Revenue Cycle Department
-**Date:** June 4, 2026
-**Re:** Formal Appeal — Claim CLM-2026-048291
-
-Dear Aetna Appeals Committee,
-
-We are writing to formally appeal the denial of Claim CLM-2026-048291, billed for services rendered on May 14, 2026, at City General Hospital.
-
-**Clinical Justification:**
-
-The patient presented with acute exacerbation of chronic obstructive pulmonary disease (COPD, ICD-10: J44.1) with secondary pneumonia (J18.9) requiring inpatient admission. The attending pulmonologist, Dr. Sarah K. Brennan, MD, documented the following clinical indicators necessitating inpatient-level care:
-
-- SpO2 on admission: 84% on room air
-- PaCO2: 58 mmHg (hypercapnia requiring BiPAP initiation)
-- CURB-65 Score: 3 (high mortality risk — inpatient care mandated)
-- Failed outpatient antibiotic therapy (Amoxicillin-Clavulanate) within the prior 7 days
-
-**Applicable Coverage Criteria:**
-
-Per Aetna Clinical Policy Bulletin #0006 (Inpatient Hospitalization), inpatient admission is medically necessary when: (1) the patient requires continuous monitoring, (2) outpatient treatment has failed, and (3) the patient's condition presents a significant risk of deterioration. All three criteria are met in this case.
-
-**Supporting Documentation Attached:**
-- H&P dated May 14, 2026
-- ABG results confirming hypercapnia
-- Nursing flow sheets demonstrating continuous monitoring
-- Prior outpatient treatment records
-- InterQual criteria checklist — Level of Care: Inpatient MET
-
-We respectfully request reconsideration and approval of this claim. If additional information is required, please contact our Appeals Coordinator at ext. 4421.
-
-Sincerely,
-Revenue Cycle Management — City General Hospital
-
----
-*This appeal was drafted with assistance from HYPHENE AI. All clinical data has been verified against the patient record before submission.*`,
-
-  staffing: `**Nursing Workforce Report — City General Hospital**
-*Generated: June 4, 2026 | Period: May 2026*
-
----
-
-**EXECUTIVE SUMMARY**
-
-Overall nurse staffing efficiency this month: **87.3%**
-Agency utilization: **12.4%** (Target: <10%)
-Overtime hours: **1,842 hours** (↓ 14.2% vs. April)
-Staff satisfaction score: **8.1/10**
-
----
-
-**UNIT-BY-UNIT BREAKDOWN**
-
-| Unit | FTE Budgeted | FTE Actual | Utilization | Agency Used | OT Hours |
-|------|-------------|------------|-------------|-------------|----------|
-| ICU | 42 | 47 | 112% | 0% | 234 |
-| Med-Surg A | 36 | 31 | 86% | 8% | 312 |
-| Med-Surg B | 34 | 33 | 97% | 3% | 198 |
-| ED | 28 | 26 | 93% | 12% | 421 |
-| NICU | 18 | 17 | 94% | 6% | 156 |
-| Oncology | 22 | 19 | 86% | 14% | 289 |
-| Orthopedics | 16 | 15 | 94% | 0% | 132 |
-| Float Pool | 14 | 14 | 100% | — | 100 |
-
----
-
-**TOP INSIGHTS FROM AI ANALYSIS:**
-
-1. **ICU Overstaffing:** ICU is running 12% over budget. With current census at 78% capacity, recommend temporarily redeploying 3 ICU nurses to Oncology and Med-Surg A for June.
-
-2. **ED Agency Dependency:** Emergency Department is using 12% agency staff — the highest in the hospital. Root cause: 3 open FTE positions unfilled for 60+ days. Recommend activating recruiting pipeline immediately.
-
-3. **Burnout Hotspot:** Oncology floor has 2 nurses who have worked 6 consecutive shifts with <8 hours off between shifts. This violates the hospital's fatigue policy and triggers mandatory scheduling review.
-
-4. **Float Pool Optimization:** Float pool is at 100% utilization. Consider adding 2 FTEs to float pool to reduce agency spend by an estimated **$41,000/month**.
-
-5. **Turnover Risk:** AI predicts 4 nurses have HIGH attrition probability within the next 90 days based on schedule patterns, overtime load, and survey sentiment. Recommend proactive retention conversations.
-
----
-
-*Powered by HYPHENE NurseOps AI | Data sourced from HR, scheduling, and payroll systems*`,
-
-  executive: `**Executive Summary — City General Hospital**
-*HYPHENE HealthOS | Month: May 2026*
-
----
-
-**FINANCIAL PERFORMANCE**
-
-| Metric | May 2026 | Apr 2026 | Change |
-|--------|----------|----------|--------|
-| Gross Revenue | $48.2M | $46.8M | ↑ 3.0% |
-| Net Collections | $38.7M | $37.1M | ↑ 4.3% |
-| Collection Rate | 94.8% | 92.6% | ↑ 2.2pp |
-| AR Days | 34.2 | 37.8 | ↓ 9.5% |
-| Denial Rate | 4.2% | 6.1% | ↓ 1.9pp |
-| Clean Claim Rate | 97.3% | 95.4% | ↑ 1.9pp |
-
-**WORKFORCE PERFORMANCE**
-
-| Metric | May 2026 | Apr 2026 | Change |
-|--------|----------|----------|--------|
-| Nurse Utilization | 87.3% | 83.1% | ↑ 4.2pp |
-| Agency Spend | $234K | $312K | ↓ 25.0% |
-| Overtime Hours | 1,842h | 2,148h | ↓ 14.2% |
-| Turnover Rate | 8.2% | 9.7% | ↓ 1.5pp |
-| Staff Satisfaction | 8.1/10 | 7.8/10 | ↑ 3.8% |
-
-**TOP 3 WINS THIS MONTH:**
-1. AI-generated appeals recovered **$1.4M** in previously denied claims (142 claims approved).
-2. Predictive scheduling reduced agency spend by **$78,000** month-over-month.
-3. Fraud detection module flagged 3 suspicious billing patterns — potential **$240,000** in avoided losses.
-
-**TOP 3 FOCUS AREAS:**
-1. ED agency dependency at 12% — need 3 open FTEs filled within 30 days.
-2. Aetna underpayment investigation — **$2.3M** potential recovery identified by AI.
-3. Oncology unit burnout risk — 2 nurses require immediate schedule adjustment.
-
-**AI CONFIDENCE SCORE:** 97.4%
-**Data Freshness:** Real-time (as of 15:31 IST, June 4, 2026)
-
-*This summary was automatically generated by HYPHENE AI. Review with your CFO and CNO before board presentation.*`,
-
-  email: `**AI-Generated Professional Email**
-
----
-**To:** Dr. Jennifer Walsh, Chief Nursing Officer
-**From:** Revenue Cycle Management
-**Subject:** May 2026 Performance Summary & June Action Plan
-
-Dear Dr. Walsh,
-
-I hope this message finds you well. I'm writing to share our May 2026 performance highlights and propose a collaborative action plan for June.
-
-**Revenue Cycle Highlights:**
-Our ClaimPilot module delivered exceptional results this month. Clean claim rate improved to 97.3% (up from 95.4% in April), and our denial rate has dropped to 4.2% — well below the national average of 9.5%. The AI-powered appeals system recovered $1.4M in previously denied claims, representing a 34% improvement over the prior quarter.
-
-**Nursing Operations:**
-NurseOps analytics indicate strong overall staffing efficiency at 87.3%. However, I wanted to flag two areas for your attention:
-
-1. **ED Staffing Gap:** The Emergency Department is currently relying on 12% agency staff due to 3 unfilled FTE positions. This is contributing to elevated overtime costs and potential burnout risk. I recommend expediting the recruiting pipeline for ED RN positions.
-
-2. **Oncology Burnout Risk:** AI models have flagged 2 Oncology nurses with HIGH burnout probability based on consecutive shift data. A proactive scheduling intervention this week could prevent turnover.
-
-**Proposed June Priorities:**
-- Rebalance ICU surplus nurses to Med-Surg and Oncology
-- Activate ED nurse recruiting (target: hire by June 30)
-- Launch retention conversations with the 4 high-attrition-risk nurses identified by AI
-- Investigate the $2.3M Aetna underpayment opportunity
-
-I'd be happy to schedule a 30-minute sync this week to review the full dashboard together. Please let me know your availability.
-
-Best regards,
-Marcus Chen
-Revenue Cycle Management | City General Hospital
-📧 marcus.chen@citygeneralhospital.com | 📞 (415) 555-0182
-
-*Drafted with HYPHENE AI — reviewed and approved by sender*`,
+const QUICK_ACTIONS: Record<'executive' | 'claimpilot' | 'nurseops', { id: string; label: string; icon: React.ElementType; color: string }[]> = {
+  executive: [
+    { id: 'exec_summary', label: 'Executive Summary', icon: Zap, color: 'text-yellow-400' },
+    { id: 'explain_kpis', label: 'Explain System KPIs', icon: BarChart3, color: 'text-blue-400' },
+    { id: 'system_alerts', label: 'System Alerts Audit', icon: AlertTriangle, color: 'text-red-400' },
+    { id: 'underpayment_opp', label: 'Underpayment Analytics', icon: DollarSign, color: 'text-emerald-400' },
+    { id: 'board_email', label: 'Draft Board Email', icon: Mail, color: 'text-pink-400' },
+  ],
+  claimpilot: [
+    { id: 'denial_trends', label: 'Analyze Denial Trends', icon: BarChart3, color: 'text-red-400' },
+    { id: 'claim_appeal', label: 'Generate Appeal Letter', icon: FileText, color: 'text-green-400' },
+    { id: 'coding_audit', label: 'Coding Audit Review', icon: Users, color: 'text-blue-400' },
+    { id: 'payer_rules', label: 'Payer Rules Audit', icon: Briefcase, color: 'text-purple-400' },
+    { id: 'scrub_failures', label: 'Scrubbing Diagnostics', icon: Zap, color: 'text-yellow-400' },
+  ],
+  nurseops: [
+    { id: 'optimize_roster', label: 'Optimize Roster Shifts', icon: Zap, color: 'text-yellow-400' },
+    { id: 'burnout_summary', label: 'Burnout Risk Summary', icon: Users, color: 'text-red-400' },
+    { id: 'float_pool_alloc', label: 'Float Pool Allocation', icon: BarChart3, color: 'text-blue-400' },
+    { id: 'agency_spend', label: 'Agency Spend Audit', icon: TrendingDown, color: 'text-blue-400' },
+    { id: 'retention_plan', label: 'Predictive Attrition Plan', icon: UserCheck, color: 'text-green-400' },
+  ],
 };
 
-const GENERIC_RESPONSES = [
-  `I've analyzed your request using HYPHENE's real-time data pipeline. Based on current hospital performance metrics:
+const MOCK_RESPONSES: Record<string, string> = {
+  // Executive Responses
+  exec_summary: `**HYPHENE HealthOS Executive Summary**
+*Reporting Period: May 2026 | System Status: Active*
 
-Your revenue cycle efficiency is trending **2.3% above** the 90-day baseline. The ClaimPilot AI has processed **4,291 claims** in the last 7 days with a 97.3% clean claim rate.
+Here is the high-level operational summary for Meridian Health System:
 
-Key areas I'd recommend exploring:
-- The Aetna underpayment analysis shows $2.3M in recoverable revenue
-- 3 nurses are approaching burnout thresholds — scheduling adjustment recommended
-- 47 appeals in queue have >80% approval probability
+**1. Financial Health (ClaimPilot Integration):**
+- Gross Revenue is at **$48.2M** (↑ 3.0% month-over-month).
+- Net Collections reached **$38.7M** (↑ 4.3% MoM) with a collection rate of **94.8%**.
+- Average AR Days reduced to **34.2** (a 9.5% improvement).
+- Clean Claim Rate is **97.3%**, resulting in a record-low Denial Rate of **4.2%**.
 
-Would you like me to generate a detailed report or take an action on any of these?`,
+**2. Workforce Operations (NurseOps Integration):**
+- Nurse Utilization stands at **87.3%** across all inpatient units.
+- Agency Spend was reduced by 25.0% to **$234,000** through predictive scheduling.
+- Overtime hours dropped by 14.2% to **1,842 hours** total.
+- Staff Satisfaction Index rose to **8.1/10**.
 
-  `That's a great question. Let me pull the relevant data from your connected systems.
+**Action Recommendations:**
+- Rebalance the ICU nurse surplus (+12%) to cover the Med-Surg deficiency (-8%).
+- Direct recruiting resources to resolve the 3 open FTE positions in the ED (ED currently has 12% agency spend).
+- Initiate audit on the **$2.3M** in underpayments flagged in commercial contract accounts.`,
 
-Based on HYPHENE's analysis of **City General Hospital's** operational data:
+  explain_kpis: `**HYPHENE HealthOS KPI Explainer**
+*Operational Targets vs. Current Performance:*
 
-The metric you're asking about aligns with our Q2 2026 performance targets. Your current trajectory suggests you'll exceed quarterly goals by approximately **$2.1M** if current trends continue.
+1. **Clean Claim Rate (97.3%):**
+   - *Target: >95%*. Our current rate of 97.3% is excellent, driven by the AI Coding Assistant scrubbing claims prior to submission. This has prevented approximately 420 rejections.
 
-I can generate a detailed breakdown, create an executive report, or draft a memo for your leadership team. What would be most helpful?`,
+2. **Denial Rate (4.2%):**
+   - *Target: <5%*. Current performance is well below the national average of 9.5%. Lower denials mean we save an estimated **$1.2M/month** in billing rework.
 
-  `I've processed your request using HYPHENE's clinical and financial intelligence models.
+3. **AR Days (34.2 days):**
+   - *Target: <35 days*. We have successfully beaten the target. Billing cycles have speeded up due to cleaner submissions and auto-adjudication.
 
-Here's what the data tells us:
+4. **Nurse Coverage Index (91.2%):**
+   - *Target: >90%*. Staffing ratios are compliant with state mandates. ED night shifts remain the primary vulnerability.
 
-**ClaimPilot Status:** 
-- 1,247 claims pending review
-- 89 high-priority denials requiring immediate action
-- AI confidence in denial appeals: 87.3%
+5. **Agency Spend ($234K):**
+   - *Target: <$200K*. Although down 25% this month, ED and Oncology agency dependencies remain high due to vacant positions.`,
 
-**NurseOps Status:**
-- Tomorrow's coverage gap: Med-Surg needs 2 additional nurses for morning shift
-- Float pool has 3 qualified nurses available for reassignment
+  board_email: `**Draft Board Email — May 2026 Performance Update**
 
-Would you like me to take any automated actions, such as sending scheduling alerts or preparing appeal documentation?`,
-];
+**To:** Meridian Health System Board of Directors
+**Subject:** HYPHENE HealthOS Implementation — May 2026 Operations & Financial Review
+
+Dear Members of the Board,
+
+I am pleased to present the operational highlights for May 2026, marking the second full month of our HYPHENE HealthOS integration.
+
+**Key Achievements:**
+1. **Financial Recovery:** Our collection rate rose to **94.8%**, resulting in **$38.7M** net collections. The ClaimPilot AI appeals engine recovered **$1.4M** in previously denied claims.
+2. **Billing Efficiency:** Average AR days dropped to **34.2** (down from 37.8), and clean claim rates hit **97.3%**, bringing denials to **4.2%**.
+3. **Labor Savings:** NurseOps automated scheduling lowered monthly agency spend by 25% to **$234K** and overtime by 14.2%, while nurse satisfaction increased to **8.1/10**.
+
+**Priority Initiatives for June:**
+- Resolve ED vacancies to eliminate remaining agency premiums.
+- Recover **$2.3M** in underpaid claims flagged in contract audits.
+- Scale the scheduling engine to our ambulatory facilities.
+
+I look forward to discussing these metrics in detail at our upcoming quarterly meeting on June 15.
+
+Sincerely,
+[Executive Name]
+CEO, Meridian Health System`,
+
+  // ClaimPilot Responses
+  denial_trends: `**ClaimPilot Denial Trends Report**
+*Top Denial Categories & Recovery Opportunities:*
+
+1. **Missing Prior Authorization (Code CO-197):**
+   - **Volume:** 342 claims | **Value:** $287,400
+   - **Payer Impact:** Primarily Medicare (38%) and Medicaid (22%).
+   - **Root Cause:** Authorization not logged prior to schedule confirmation.
+   - **Recommendation:** Implement our auto-verification trigger on patient booking.
+
+2. **Coding Errors (Code CO-97):**
+   - **Volume:** 218 claims | **Value:** $182,600
+   - **Root Cause:** Diagnosis-procedure mismatch.
+   - **Recommendation:** Auto-route flagged charts to the Coding Assistant tool.
+
+3. **Timely Filing (Code CO-29):**
+   - **Volume:** 134 claims | **Value:** $112,800
+   - **Root Cause:** Physician sign-off delay.
+   - **Recommendation:** Enable auto-alert escalations for charts unsigned >48 hours.
+
+**Immediate Appeal Potential:**
+- ClaimPilot has flagged 23 denials totaling **$127,400** with an appeal success probability of **>80%**. I have prepared the letters.`,
+
+  claim_appeal: `**ClaimPilot AI-Generated Appeal Letter**
+*Drafted for Claim CLM-2026-048291 (Medicare Denial)*
+
+---
+**CLAIM INFORMATION:**
+- **Payer:** Medicare (Novitas Solutions)
+- **Billed Amount:** $32,400.00
+- **Denial Reason:** Medical Necessity (M17.11 - Knee Osteoarthritis)
+- **Patient:** [REDACTED]
+
+---
+
+**LETTER BODY:**
+
+To: Medicare Appeals Department
+Date: June 4, 2026
+Re: Reconsideration of Denied Claim CLM-2026-048291
+
+To Whom It May Concern,
+
+We are writing to appeal the denial of payment for the total knee arthroplasty (CPT 27447) performed on May 25, 2026, at Meridian Orthopedics. The claim was denied citing "lack of medical necessity."
+
+**Clinical Justification:**
+The patient has severe, bone-on-bone osteoarthritis of the right knee (ICD-10 M17.11). Conservational treatment therapies, including corticosteroid injections and 6 months of supervised physical therapy, have failed to manage pain or improve mobility. Dr. Brennan's pre-operative notes confirm:
+1. Radiographic evidence of joint space narrowing and osteophytes.
+2. Clinical score (Knee Society Score) of 42, indicating severe functional impairment.
+
+Inpatient admission was clinically required due to post-operative oxygen desaturation (SpO2 88%) requiring overnight observation.
+
+We request full approval of this claim. Relevant physician logs and surgical reports are attached.
+
+Sincerely,
+Billing Director, Meridian Health System`,
+
+  coding_audit: `**ClaimPilot Coding Audit Summary**
+*Undercoding & ICD-10 Correction Opportunities:*
+
+1. **Undercoded Procedures (ICD-10 Specificity):**
+   - **Identified cases:** 14 charts this month.
+   - **Financial Impact:** Estimated **$48,200** in unbilled reimbursement.
+   - **Issue:** Using unspecified codes (e.g., E11.9 for Diabetes) instead of diabetic manifestation codes (e.g., E11.40).
+   - **Action:** Click "Review Codes" in the dashboard to apply corrections.
+
+2. **Modifier Mismatches:**
+   - **Identified cases:** 8 claims.
+   - **Risk:** Auto-rejection due to incorrect use of Modifier -25.
+   - **Action:** ClaimPilot has auto-fixed and queued these for re-scrubbing.`,
+
+  // NurseOps Responses
+  optimize_roster: `**NurseOps Roster Optimization Recommendations**
+*Roster Auditing & Shift Gap Analysis:*
+
+1. **ICU Surplus to Med-Surg Gap (Tomorrow 07:00):**
+   - **Roster Issue:** ICU has 3 nurses above target ratio; Med-Surg A is short staffed by 2 nurses.
+   - **AI Solution:** Temporary float assignment of 2 ICU nurses (A. Torres, K. Brown) to Med-Surg.
+   - **Impact:** raises Med-Surg coverage from 86% to 98% while keeping ICU fully compliant.
+
+2. **ED Night Shift Deficit (June 5 19:00):**
+   - **Roster Issue:** 2 open positions unfilled.
+   - **AI Solution:** Deploy float pool nurses or offer internal overtime incentive. Predicted agency cost avoided: **$3,200**.
+
+**Action:** Click 'Apply Roster Optimization' in your scheduling tab to alert affected staff.`,
+
+  burnout_summary: `**NurseOps Nurse Burnout Risk Analysis**
+*Fatigue and Retentions Heatmap:*
+
+1. **Critical Burnout Flag — Sarah Johnson (ICU):**
+   - **Burnout Score:** 84 | Attrition Risk: 72%
+   - **Root Cause:** Worked 6 consecutive shifts; overtime exceeded 20 hours this week.
+   - **Action:** Schedule mandatory PTO for next week. Our scheduling model has already sourced K. Thompson as coverage.
+
+2. **High Burnout Flag — Marcus Williams (ER):**
+   - **Burnout Score:** 78 | Attrition Risk: 65%
+   - **Root Cause:** Excess night shifts (4 consecutive).
+   - **Action:** Recommend rotation to Day shift for next week.
+
+3. **High Burnout Flag — Robert Davis (Oncology):**
+   - **Burnout Score:** 82 | Attrition Risk: 69%
+   - **Root Cause:** High acuity patient load.
+   - **Action:** Reassign to lower-acuity units for next 3 shifts.`,
+
+  float_pool_alloc: `**NurseOps Float Pool Optimization**
+*Live Allocation Metrics:*
+
+- **Current Float Pool Staff on Shift:** 14 nurses (100% utilized).
+- **Recommended Actions:**
+  - Allocate 2 float pool nurses to ED Night shift. This will raise ED shift coverage from **64% to 91%** and eliminate the need for last-minute agency cover.
+  - Adding **2 FTEs** to the float pool next month is projected to reduce contract agency premiums by **$41,000/month**.
+
+Would you like to trigger float pool dispatch alerts?`,
+
+  // New Executive Responses
+  system_alerts: `**HYPHENE Executive Command — System Alerts Audit**
+*Active Warning & Critical Logs:*
+
+- **ClaimPilot (Critical):** Claim CLM-2026-08833 denied by Medicare due to missing prior authorization. Value: **$32,400**. Auto-generation of appeal letter completed.
+- **NurseOps (Warning):** ICU night shift on June 5 is understaffed by 2 nurses. Acuity indicators suggest a coverage risk. Recommend float pool activation.
+- **Finance (Warning):** Oncology department accounts receivable is at **38.2 days**, exceeding the target threshold of 35 days.
+
+Would you like to view detailed resolution workflows for any of these alerts?`,
+
+  underpayment_opp: `**HYPHENE Executive Command — Contract Underpayment Analytics**
+*Payer Contract Adjudication Review:*
+
+ClaimPilot auditing algorithms have flagged **$2.3M** in estimated underpayments on commercial contracts. Breakdown by payer:
+
+1. **Aetna PPO Contract:** **$1,120,000** flagged (primarily underpaid surgical bundles).
+2. **Blue Cross Commercial:** **$745,000** flagged (incorrect modifier calculations on emergency services).
+3. **UnitedHealth PPO:** **$435,000** flagged (out-of-network outpatient scaling mismatches).
+
+**Recommended Action:**
+- Run batch contract compliance appeals. These have a **91.4% recovery rate** based on contract terms.`,
+
+  // New ClaimPilot Responses
+  payer_rules: `**ClaimPilot Payer Performance Scorecard**
+*Live Claims Lifecycle Adjudication Audit:*
+
+- **Medicare:** 412 claims processed. Approval rate: **89.2%**. Average pay days: **22**. Denial rate: **10.8%**.
+- **Medicaid:** 287 claims processed. Approval rate: **74.6%**. Average pay days: **35**. Denial rate: **25.4%**.
+- **Blue Cross:** 224 claims processed. Approval rate: **82.1%**. Average pay days: **18**. Denial rate: **17.9%**.
+- **Aetna:** 198 claims processed. Approval rate: **77.3%**. Average pay days: **21**. Denial rate: **22.7%**.
+
+*Insight: Medicaid remains our slowest payer with the highest denial rate. Recommending stricter pre-submission verification for all Medicaid charts.*`,
+
+  scrub_failures: `**ClaimPilot Pre-Submission Scrubbing Diagnostic**
+*Failed Validation Metrics:*
+
+A total of **8 claims** have failed the clinical scrubbing filters and require human review:
+- **3 Claims:** Modifier -25 mismatch (ED visit on same day as outpatient procedure).
+- **5 Claims:** Patient eligibility mismatch (policy expired or inactive at service date).
+
+**Impact:** Correcting these manually prior to submission avoids an estimated **$118,500** in immediate denials and saves 14–30 days in reprocessing delay.`,
+
+  // New NurseOps Responses
+  agency_spend: `**NurseOps Labor Cost & Agency Spend Analysis**
+*Workforce Acuity Optimization:*
+
+- **YTD Agency Labor Cost:** **$312,000**.
+- **Current Monthly Premium:** **$47,200**.
+- **Primary Driver:** Vacant ED nursing FTE positions (3 open roles).
+- **AI Recommendation:**
+  - Fast-track recruitment for the 3 ED positions.
+  - Temporarily expand float pool by **2 FTEs** to absorb ED shifts.
+  - This is projected to save **$12,000/week** in agency labor premiums.`,
+
+  retention_plan: `**NurseOps Attrition Prevention & Staff Retention Report**
+*Predictive Attrition Risk Ratings:*
+
+- **Sarah Johnson RN (ICU):** Tenure 4 yrs. Burnout score: **84**. Attrition risk: **72%** (Critical). *Trigger: consecutive overtime shifts*. Recommended: Mandatory PTO.
+- **Robert Davis RN (Oncology):** Tenure 3 yrs. Burnout score: **82**. Attrition risk: **69%** (High). *Trigger: high patient acuity load*. Recommended: Unit rotation.
+- **Marcus Williams RN (ER):** Tenure 2 yrs. Burnout score: **78**. Attrition risk: **65%** (High). *Trigger: consecutive night shifts*. Recommended: Move to day rotation.
+
+Would you like me to compile retention proposals for these staff members?`,
+};
+
+const GENERIC_RESPONSES: Record<'executive' | 'claimpilot' | 'nurseops', string[]> = {
+  executive: [
+    `I have analyzed your request using the HYPHENE Executive data pipeline. Hospital-wide KPIs show that collections are up 4.3% at $38.7M, clean claim rate is at 97.3%, and nurse utilization sits at 87.3%. How can I help you compile this into reports or drill down into ClaimPilot or NurseOps metrics?`,
+    `Meridian Health System's financial and workforce metrics are currently in optimal range. Q2 targets suggest we will exceed collection goals by $2.1M. If you need any specific data points for board meetings, let me know.`,
+  ],
+  claimpilot: [
+    `ClaimPilot AI has analyzed your billing records. We currently have 1,247 claims pending review, and 89 high-priority denials. The Coding Assistant has scrubbed these with 99.1% accuracy. How would you like to proceed?`,
+    `I can help you review CPT modifiers, draft appeal letters, or audit contract compliance. Our appeals system estimates a recoverable value of $342,000 from current denials.`,
+  ],
+  nurseops: [
+    `NurseOps AI is auditing floor rosters. Tomorrow's Med-Surg morning shift requires 2 additional nurses, and ICU has a surplus of 3. We can resolve this using the float pool. How would you like me to coordinate schedules?`,
+    `Burnout and fatigue indicators are active. Sarah Johnson (ICU) and Marcus Williams (ER) are flagged as high risk. I recommend scheduling mandatory rest shifts.`,
+  ],
+};
 
 const TypingIndicator: React.FC = () => (
   <div className="flex items-center gap-1 px-4 py-3">
@@ -278,22 +328,42 @@ const TypingIndicator: React.FC = () => (
   </div>
 );
 
-const WELCOME_MESSAGE: Message = {
-  id: 'welcome',
-  role: 'assistant',
-  content:
-    "Hello! I'm **HYPHENE AI**, your intelligent healthcare operations assistant. I have real-time access to your revenue cycle, workforce, and clinical data. How can I help you today?\n\nTry one of the quick actions below, or ask me anything about your hospital's performance.",
-  timestamp: new Date(),
+const getWelcomeMessage = (module: 'executive' | 'claimpilot' | 'nurseops'): Message => {
+  const messages = {
+    executive: "Hello! I'm **HYPHENE AI**, your executive healthcare operations assistant. I have cross-platform access to revenue metrics, patient census, and workforce utilization. How can I assist you with hospital-wide intelligence today?\n\nTry one of the quick actions below, or ask me anything about your hospital's performance.",
+    claimpilot: "Hello! I'm **ClaimPilot AI**, your revenue cycle intelligence assistant. I can help you validate clinical coding, analyze denial reasons, draft appeal letters, or audit contract compliance. What claims operations can I help you with today?\n\nTry one of the quick actions below, or ask me about claims and denial metrics.",
+    nurseops: "Hello! I'm **NurseOps AI**, your clinical workforce operations assistant. I can help you optimize shift schedules, forecast staffing demand, monitor nurse burnout levels, or manage float pool assignments. How can I help you support your team today?\n\nTry one of the quick actions below, or ask me about roster schedules and fatigue alerts.",
+  };
+  return {
+    id: 'welcome_' + module,
+    role: 'assistant',
+    content: messages[module],
+    timestamp: new Date(),
+  };
 };
 
 const AIDrawer: React.FC = () => {
   const { aiDrawerOpen, closeAIDrawer } = useUIStore();
   const { user } = useAuthStore();
-  const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
+  const location = useLocation();
+
+  const getActiveModule = (): 'claimpilot' | 'nurseops' | 'executive' => {
+    if (location.pathname.startsWith('/claimpilot')) return 'claimpilot';
+    if (location.pathname.startsWith('/nurseops')) return 'nurseops';
+    return 'executive';
+  };
+  const activeModule = getActiveModule();
+
+  const [messages, setMessages] = useState<Message[]>([getWelcomeMessage(activeModule)]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Sync messages when user switches platforms
+  useEffect(() => {
+    setMessages([getWelcomeMessage(activeModule)]);
+  }, [activeModule]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -308,10 +378,11 @@ const AIDrawer: React.FC = () => {
   const sendMessage = async (content: string, quickActionId?: string) => {
     if (!content.trim() && !quickActionId) return;
 
+    const moduleActions = QUICK_ACTIONS[activeModule];
     const userMessage: Message = {
       id: 'msg_' + Date.now(),
       role: 'user',
-      content: content.trim() || QUICK_ACTIONS.find((a) => a.id === quickActionId)?.label || content,
+      content: content.trim() || moduleActions.find((a) => a.id === quickActionId)?.label || content,
       timestamp: new Date(),
     };
 
@@ -325,7 +396,7 @@ const AIDrawer: React.FC = () => {
     const responseContent =
       quickActionId && MOCK_RESPONSES[quickActionId]
         ? MOCK_RESPONSES[quickActionId]
-        : GENERIC_RESPONSES[Math.floor(Math.random() * GENERIC_RESPONSES.length)];
+        : GENERIC_RESPONSES[activeModule][Math.floor(Math.random() * GENERIC_RESPONSES[activeModule].length)];
 
     const aiMessage: Message = {
       id: 'msg_' + Date.now(),
@@ -419,10 +490,12 @@ const AIDrawer: React.FC = () => {
         >
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500/20 to-purple-500/20 border border-blue-500/30 flex items-center justify-center">
-              <Sparkles size={16} className="text-blue-400" />
+              <Sparkles size={16} className={activeModule === 'claimpilot' || activeModule === 'nurseops' ? 'text-blue-400' : 'text-yellow-400'} />
             </div>
             <div>
-              <p className="text-sm font-semibold text-white leading-tight">HYPHENE AI Assistant</p>
+              <p className="text-sm font-semibold text-white leading-tight">
+                {activeModule === 'claimpilot' ? 'ClaimPilot AI Assistant' : activeModule === 'nurseops' ? 'NurseOps AI Assistant' : 'HYPHENE AI Assistant'}
+              </p>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
                 <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -448,7 +521,7 @@ const AIDrawer: React.FC = () => {
           className="flex gap-1.5 px-3 py-2 border-b overflow-x-auto flex-shrink-0"
           style={{ borderColor: 'var(--surface-border)' }}
         >
-          {QUICK_ACTIONS.map((action) => {
+          {QUICK_ACTIONS[activeModule].map((action) => {
             const Icon = action.icon;
             return (
               <button
@@ -489,9 +562,9 @@ const AIDrawer: React.FC = () => {
                 style={
                   message.role === 'assistant'
                     ? {
-                        background: 'rgba(21,30,45,0.9)',
-                        border: '1px solid rgba(30,45,69,0.8)',
-                        color: 'var(--text-secondary)',
+                        background: 'var(--surface-raised)',
+                        border: '1px solid var(--surface-border)',
+                        color: 'var(--text-primary)',
                       }
                     : {}
                 }
@@ -518,7 +591,7 @@ const AIDrawer: React.FC = () => {
               </div>
               <div
                 className="rounded-xl rounded-tl-sm px-3"
-                style={{ background: 'rgba(21,30,45,0.9)', border: '1px solid rgba(30,45,69,0.8)' }}
+                style={{ background: 'var(--surface-raised)', border: '1px solid var(--surface-border)' }}
               >
                 <TypingIndicator />
               </div>
@@ -531,7 +604,7 @@ const AIDrawer: React.FC = () => {
         {/* Context hint */}
         <div
           className="px-3 py-1.5 flex items-center gap-1.5 border-t flex-shrink-0"
-          style={{ borderColor: 'var(--surface-border)', background: 'rgba(15,22,35,0.5)' }}
+          style={{ borderColor: 'var(--surface-border)', background: 'var(--surface-raised)' }}
         >
           <ChevronRight size={10} style={{ color: 'var(--text-muted)' }} />
           <p style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
@@ -549,7 +622,7 @@ const AIDrawer: React.FC = () => {
         >
           <div
             className="flex items-center gap-2 rounded-xl border px-3 py-2.5"
-            style={{ background: 'rgba(26,36,56,0.8)', borderColor: 'rgba(30,45,69,0.8)' }}
+            style={{ background: 'var(--surface)', borderColor: 'var(--surface-border)' }}
           >
             <input
               ref={inputRef}
@@ -557,7 +630,7 @@ const AIDrawer: React.FC = () => {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask HYPHENE AI anything..."
+              placeholder={`Ask ${activeModule === 'claimpilot' ? 'ClaimPilot AI' : activeModule === 'nurseops' ? 'NurseOps AI' : 'HYPHENE AI'} anything...`}
               className="flex-1 bg-transparent text-sm outline-none"
               style={{ color: 'var(--text-primary)' }}
               disabled={isTyping}

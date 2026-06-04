@@ -85,7 +85,7 @@ const aiRecommendations = [
     priority: 'High',
   },
   {
-    icon: <Star size={16} className="text-purple-400" />,
+    icon: <Star size={16} className="text-blue-400" />,
     text: 'Agency spend can be reduced by $12K this week — internal overtime optimization available for Sunday night.',
     priority: 'Medium',
   },
@@ -180,7 +180,7 @@ const NurseOpsDashboard: React.FC = () => {
         <KPICard title="Coverage Rate" value="91.2%" sub="vs 93.4% last week" icon={<Activity size={20} />} trend="2.2%" trendUp={false} color="green" />
         <KPICard title="Avg Burnout Score" value="61.4" sub="Threshold: 70 = High Risk" icon={<Brain size={20} />} trend="1.8" trendUp={false} color="orange" />
         <KPICard title="OT Cost / Month" value="$284K" sub="Budget: $310K" icon={<DollarSign size={20} />} trend="8%" trendUp={false} color="yellow" />
-        <KPICard title="Agency Spend" value="$47.2K" sub="YTD: $312K" icon={<TrendingDown size={20} />} trend="12%" trendUp={false} color="purple" />
+        <KPICard title="Agency Spend" value="$47.2K" sub="YTD: $312K" icon={<TrendingDown size={20} />} trend="12%" trendUp={false} color="blue" />
         <KPICard title="Open Shifts" value="23" sub="Next 7 days unfilled" icon={<AlertTriangle size={20} />} trend="5" trendUp={false} color="red" />
       </div>
 
@@ -237,7 +237,7 @@ const NurseOpsDashboard: React.FC = () => {
         {/* Staffing by Shift */}
         <div className="glass-card p-5">
           <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-            <Clock size={16} className="text-purple-400" /> Staffing Coverage % by Shift
+            <Clock size={16} className="text-blue-400" /> Staffing Coverage % by Shift
           </h3>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={staffingByShift} barGap={3} barCategoryGap="20%">
@@ -264,7 +264,7 @@ const NurseOpsDashboard: React.FC = () => {
               <XAxis dataKey="week" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis domain={[60, 85]} tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip contentStyle={{ background: '#1e293b', border: '1px solid #334155', borderRadius: 8, fontSize: 12 }} />
-              <Line type="monotone" dataKey="score" stroke="#a855f7" strokeWidth={2.5} dot={{ fill: '#a855f7', r: 4 }} activeDot={{ r: 6 }} name="Satisfaction" />
+              <Line type="monotone" dataKey="score" stroke="#3b82f6" strokeWidth={2.5} dot={{ fill: '#3b82f6', r: 4 }} activeDot={{ r: 6 }} name="Satisfaction" />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -297,7 +297,7 @@ const NurseOpsDashboard: React.FC = () => {
                     onClick={() => setActiveStaff(activeStaff === s.id ? null : s.id)}>
                     <td className="py-2.5 pr-3">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                           {s.name.split(' ').map(n => n[0]).join('')}
                         </div>
                         <span className="text-white font-medium whitespace-nowrap">{s.name}</span>
@@ -325,7 +325,7 @@ const NurseOpsDashboard: React.FC = () => {
                         <button className="text-xs px-2 py-1 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-colors whitespace-nowrap">
                           Schedule PTO
                         </button>
-                        <button className="text-xs px-2 py-1 rounded-lg bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 transition-colors">
+                        <button className="text-xs px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-colors">
                           Intervene
                         </button>
                       </div>

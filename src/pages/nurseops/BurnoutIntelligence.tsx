@@ -288,7 +288,7 @@ const BurnoutIntelligence: React.FC = () => {
         {/* Burnout Factors Radar */}
         <div className="glass-card p-5">
           <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-            <Brain size={16} className="text-purple-400" /> Burnout Factors by Unit
+            <Brain size={16} className="text-blue-400" /> Burnout Factors by Unit
           </h3>
           <ResponsiveContainer width="100%" height={280}>
             <RadarChart data={burnoutFactors}>
