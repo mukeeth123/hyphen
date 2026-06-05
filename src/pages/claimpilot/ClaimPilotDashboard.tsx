@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, Legend,
@@ -7,7 +9,7 @@ import {
   FileText, CheckCircle, XCircle, DollarSign, Clock,
   AlertCircle, Plus, Mail, RefreshCw, ShieldCheck,
   TrendingUp, TrendingDown, Sparkles, ArrowRight,
-  Filter, Search, ChevronDown, Eye,
+  Filter, Search, ChevronDown, Eye, X,
 } from 'lucide-react';
 import KPICard from '../../components/shared/KPICard';
 import ChartCard from '../../components/shared/ChartCard';
@@ -115,6 +117,21 @@ type SortKey = 'payer' | 'claims' | 'approvalRate' | 'avgPayDays' | 'denialRate'
 
 // ─── Component ────────────────────────────────────────────────────────────────
 const ClaimPilotDashboard: React.FC = () => {
+  const navigate = useNavigate();
+  
+  // State variables for claims and syncing
+  const [claims, setClaims] = useState<(Claim & { denialReason?: string })[]>(recentClaims);
+  const [syncing, setSyncing] = useState(false);
+
+  // Modal form states
+  const [isNewClaimModalOpen, setIsNewClaimModalOpen] = useState(false);
+  const [newClaimPatient, setNewClaimPatient] = useState('');
+  const [newClaimPayer, setNewClaimPayer] = useState('Medicare');
+  const [newClaimAmount, setNewClaimAmount] = useState('');
+  const [newClaimIcd, setNewClaimIcd] = useState('');
+  const [newClaimCpt, setNewClaimCpt] = useState('');
+  const [newClaimFacility, setNewClaimFacility] = useState('');
+
   const [sortKey, setSortKey] = useState<SortKey>('claims');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [searchClaim, setSearchClaim] = useState('');
@@ -136,14 +153,121 @@ const ClaimPilotDashboard: React.FC = () => {
   }, [sortKey, sortDir]);
 
   const filteredClaims = useMemo(() => {
-    return recentClaims.filter((c) => {
+    return claims.filter((c) => {
       const matchSearch = searchClaim === '' ||
         c.patient.toLowerCase().includes(searchClaim.toLowerCase()) ||
         c.id.toLowerCase().includes(searchClaim.toLowerCase());
       const matchStatus = statusFilter === 'all' || c.status === statusFilter;
       return matchSearch && matchStatus;
     });
-  }, [searchClaim, statusFilter]);
+  }, [claims, searchClaim, statusFilter]);
+
+  // Dynamic KPIs calculation based on claims state
+  const kpis = useMemo(() => {
+    const addedClaims = claims.filter(c => !recentClaims.some(rc => rc.id === c.id));
+    const baseCount = 1247;
+    const totalCount = baseCount + addedClaims.length;
+    
+    const approvedBase = 953;
+    const approvedCount = approvedBase + addedClaims.filter(c => c.status === 'approved').length;
+    const approvalRate = (approvedCount / totalCount) * 100;
+
+    const deniedBase = 155;
+    const deniedCount = deniedBase + addedClaims.filter(c => c.status === 'denied').length;
+    const denialRate = (deniedCount / totalCount) * 100;
+
+    const totalValueBase = 1247 * 18420;
+    const totalValue = totalValueBase + addedClaims.reduce((sum, c) => sum + c.amount, 0);
+    const avgValue = totalValue / totalCount;
+
+    const appealsBase = 47;
+    const appealsCount = appealsBase + addedClaims.filter(c => c.status === 'appealed').length;
+
+    return {
+      totalClaims: totalCount,
+      approvalRate: parseFloat(approvalRate.toFixed(1)),
+      denialRate: parseFloat(denialRate.toFixed(1)),
+      avgValue: Math.round(avgValue),
+      arAging: 28,
+      appealsPending: appealsCount
+    };
+  }, [claims]);
+
+  const handleCreateClaim = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newClaimPatient || !newClaimAmount || !newClaimIcd || !newClaimCpt || !newClaimFacility) {
+      toast.error('Please fill in all fields.');
+      return;
+    }
+
+    const amountNum = parseFloat(newClaimAmount);
+    if (isNaN(amountNum) || amountNum <= 0) {
+      toast.error('Please enter a valid amount.');
+      return;
+    }
+
+    const newClaimId = `CLM-${Math.floor(8840 + Math.random() * 10000)}`;
+    const newClaim: Claim = {
+      id: newClaimId,
+      patient: newClaimPatient,
+      payer: newClaimPayer,
+      amount: amountNum,
+      status: 'pending',
+      serviceDate: new Date().toISOString().split('T')[0],
+      submittedDate: new Date().toISOString().split('T')[0],
+      icdCode: newClaimIcd,
+      facility: newClaimFacility
+    };
+
+    setClaims(prev => [newClaim, ...prev]);
+    setIsNewClaimModalOpen(false);
+    
+    setNewClaimPatient('');
+    setNewClaimPayer('Medicare');
+    setNewClaimAmount('');
+    setNewClaimIcd('');
+    setNewClaimCpt('');
+    setNewClaimFacility('');
+
+    toast.success(`Claim ${newClaimId} created successfully for ${newClaimPatient}!`);
+  };
+
+  const handleSync = () => {
+    if (syncing) return;
+    setSyncing(true);
+    const toastId = toast.loading('Syncing EHR claims database...');
+    
+    setTimeout(() => {
+      const newClaim1: Claim = {
+        id: `CLM-${Math.floor(8840 + Math.random() * 1000)}`,
+        patient: 'Elena Rostova',
+        payer: 'Blue Cross',
+        amount: 8750,
+        status: 'approved',
+        serviceDate: new Date().toISOString().split('T')[0],
+        submittedDate: new Date().toISOString().split('T')[0],
+        icdCode: 'I10',
+        facility: 'Cardiology Center'
+      };
+      
+      const newClaim2: Claim = {
+        id: `CLM-${Math.floor(8840 + Math.random() * 1000)}`,
+        patient: 'Julian Vance',
+        payer: 'Medicare',
+        amount: 14200,
+        status: 'pending',
+        serviceDate: new Date().toISOString().split('T')[0],
+        submittedDate: new Date().toISOString().split('T')[0],
+        icdCode: 'M17.12',
+        facility: 'Ortho Pavilion'
+      };
+
+      setClaims(prev => [newClaim1, newClaim2, ...prev]);
+      setSyncing(false);
+      toast.dismiss(toastId);
+      toast.success('Successfully synced 2 new claims from EHR!');
+    }, 1200);
+  };
 
   const SortIcon = ({ k }: { k: SortKey }) =>
     sortKey === k ? (
@@ -166,13 +290,23 @@ const ClaimPilotDashboard: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="btn-secondary text-xs gap-1.5">
+          <button 
+            onClick={() => toast.info('Filter functionality applied to recent claims table.')}
+            className="btn-secondary text-xs gap-1.5"
+          >
             <Filter size={13} /> Filter
           </button>
-          <button className="btn-secondary text-xs gap-1.5">
-            <RefreshCw size={13} /> Sync
+          <button 
+            onClick={handleSync}
+            disabled={syncing}
+            className="btn-secondary text-xs gap-1.5"
+          >
+            <RefreshCw size={13} className={syncing ? 'animate-spin' : ''} /> {syncing ? 'Syncing...' : 'Sync'}
           </button>
-          <button className="btn-primary text-xs gap-1.5">
+          <button 
+            onClick={() => setIsNewClaimModalOpen(true)}
+            className="btn-primary text-xs gap-1.5"
+          >
             <Plus size={13} /> New Claim
           </button>
         </div>
@@ -180,12 +314,12 @@ const ClaimPilotDashboard: React.FC = () => {
 
       {/* ── KPI Row ───────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <KPICard title="Total Claims" value={1247} trend={8.7} trendLabel="vs last month" icon={FileText} color="blue" />
-        <KPICard title="Approval Rate" value={76.4} suffix="%" trend={2.1} trendLabel="vs last month" icon={CheckCircle} color="green" />
-        <KPICard title="Denial Rate" value={12.4} suffix="%" trend={-1.8} trendLabel="vs last month" icon={XCircle} color="red" />
-        <KPICard title="Avg Claim Value" value={18420} prefix="$" trend={3.2} trendLabel="vs last month" icon={DollarSign} color="yellow" />
-        <KPICard title="AR Aging" value={28} suffix=" days" trend={-2.1} trendLabel="vs last quarter" icon={Clock} color="purple" />
-        <KPICard title="Appeals Pending" value={47} trend={12.3} trendLabel="vs last week" icon={AlertCircle} color="yellow" />
+        <KPICard title="Total Claims" value={kpis.totalClaims} trend={8.7} trendLabel="vs last month" icon={FileText} color="blue" />
+        <KPICard title="Approval Rate" value={kpis.approvalRate} suffix="%" trend={2.1} trendLabel="vs last month" icon={CheckCircle} color="green" />
+        <KPICard title="Denial Rate" value={kpis.denialRate} suffix="%" trend={-1.8} trendLabel="vs last month" icon={XCircle} color="red" />
+        <KPICard title="Avg Claim Value" value={kpis.avgValue} prefix="$" trend={3.2} trendLabel="vs last month" icon={DollarSign} color="yellow" />
+        <KPICard title="AR Aging" value={kpis.arAging} suffix=" days" trend={-2.1} trendLabel="vs last quarter" icon={Clock} color="purple" />
+        <KPICard title="Appeals Pending" value={kpis.appealsPending} trend={12.3} trendLabel="vs last week" icon={AlertCircle} color="yellow" />
       </div>
 
       {/* ── Quick Stats Row ───────────────────────────────────────────────── */}
@@ -420,7 +554,11 @@ const ClaimPilotDashboard: React.FC = () => {
                   <td><StatusBadge status={c.status} /></td>
                   <td style={{ color: 'var(--text-muted)' }}>{c.submittedDate}</td>
                   <td>
-                    <button className="flex items-center gap-1 text-xs" style={{ color: 'var(--hyphene-blue)' }}>
+                    <button 
+                      onClick={() => navigate('/claimpilot/patient-journey')}
+                      className="flex items-center gap-1 text-xs hover:underline" 
+                      style={{ color: 'var(--hyphene-blue)' }}
+                    >
                       <Eye size={12} /> View
                     </button>
                   </td>
@@ -443,6 +581,17 @@ const ClaimPilotDashboard: React.FC = () => {
           ].map((a) => (
             <button
               key={a.label}
+              onClick={() => {
+                if (a.label === 'New Claim') {
+                  setIsNewClaimModalOpen(true);
+                } else if (a.label === 'Generate Appeal') {
+                  navigate('/claimpilot/appeals');
+                } else if (a.label === 'AR Follow-Up') {
+                  navigate('/claimpilot/ar-followup');
+                } else if (a.label === 'Coverage Check') {
+                  navigate('/claimpilot/coverage-verification');
+                }
+              }}
               className="flex items-center gap-3 p-4 rounded-xl transition-all hover:scale-105"
               style={{ background: a.bg, border: `1px solid ${a.border}` }}
             >
@@ -455,6 +604,124 @@ const ClaimPilotDashboard: React.FC = () => {
         </div>
       </div>
 
+      {/* ── New Claim Modal ────────────────────────────────────────────────── */}
+      {isNewClaimModalOpen && (
+        <div className="modal-overlay" onClick={() => setIsNewClaimModalOpen(false)}>
+          <div className="modal-content p-6 max-w-lg" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-5 border-b pb-4" style={{ borderColor: 'var(--surface-border)' }}>
+              <div className="flex items-center gap-2">
+                <Plus size={18} style={{ color: 'var(--hyphene-blue)' }} />
+                <h2 className="text-base font-bold text-white">Create New Claim</h2>
+              </div>
+              <button onClick={() => setIsNewClaimModalOpen(false)} className="text-slate-400 hover:text-white transition-colors">
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateClaim} className="space-y-4 text-left">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">Patient Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. John Doe"
+                  className="input-field w-full text-sm"
+                  value={newClaimPatient}
+                  onChange={(e) => setNewClaimPatient(e.target.value)}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-300">Payer</label>
+                  <select
+                    className="input-field w-full text-sm"
+                    value={newClaimPayer}
+                    onChange={(e) => setNewClaimPayer(e.target.value)}
+                    style={{ background: 'var(--surface)' }}
+                  >
+                    <option value="Medicare">Medicare</option>
+                    <option value="Medicaid">Medicaid</option>
+                    <option value="Blue Cross">Blue Cross</option>
+                    <option value="Aetna">Aetna</option>
+                    <option value="Cigna">Cigna</option>
+                    <option value="UnitedHealth">UnitedHealth</option>
+                    <option value="Self-Pay">Self-Pay</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-300">Billed Amount ($)</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    placeholder="e.g. 4500"
+                    className="input-field w-full text-sm"
+                    value={newClaimAmount}
+                    onChange={(e) => setNewClaimAmount(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-300">ICD-10 Code</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. E11.9"
+                    className="input-field w-full text-sm font-mono"
+                    value={newClaimIcd}
+                    onChange={(e) => setNewClaimIcd(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-300">CPT Code</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 99223"
+                    className="input-field w-full text-sm font-mono"
+                    value={newClaimCpt}
+                    onChange={(e) => setNewClaimCpt(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">Facility</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Meridian General"
+                  className="input-field w-full text-sm"
+                  value={newClaimFacility}
+                  onChange={(e) => setNewClaimFacility(e.target.value)}
+                />
+              </div>
+
+              <div className="flex gap-3 pt-4 border-t" style={{ borderColor: 'var(--surface-border)' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsNewClaimModalOpen(false)}
+                  className="flex-1 py-2 rounded-xl text-xs font-semibold border transition-all hover:bg-white/5"
+                  style={{ borderColor: 'var(--surface-border)', color: 'var(--text-secondary)' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 btn-primary justify-center text-xs font-semibold py-2"
+                >
+                  Submit Claim
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

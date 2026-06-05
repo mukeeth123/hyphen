@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend,
@@ -519,11 +520,38 @@ const ExecutiveDashboard: React.FC = () => {
               <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Recent Alerts</h3>
               <span className="badge badge-danger">5</span>
             </div>
-            <button className="text-xs" style={{ color: 'var(--hyphene-blue)' }}>View all</button>
+            <button 
+              onClick={() => navigate('/settings/audit')}
+              className="text-xs hover:underline" 
+              style={{ color: 'var(--hyphene-blue)' }}
+            >
+              View all
+            </button>
           </div>
           <div className="divide-y" style={{ borderColor: 'rgba(30,45,69,0.4)' }}>
             {recentAlerts.map((alert) => (
-              <div key={alert.id} className="px-4 py-3 hover:bg-blue-500/5 transition-colors cursor-pointer">
+              <div 
+                key={alert.id} 
+                onClick={() => {
+                  if (alert.module === 'ClaimPilot') {
+                    if (alert.id === 'A001') {
+                      navigate('/claimpilot/appeals');
+                    } else {
+                      navigate('/claimpilot');
+                    }
+                  } else if (alert.module === 'NurseOps') {
+                    if (alert.id === 'A002') {
+                      navigate('/nurseops/scheduling');
+                    } else {
+                      navigate('/nurseops');
+                    }
+                  } else if (alert.module === 'Finance') {
+                    navigate('/claimpilot/revenue-analytics');
+                  }
+                  toast.success(`Navigating to ${alert.module} to handle alert: "${alert.title}"`);
+                }}
+                className="px-4 py-3 hover:bg-blue-500/5 transition-colors cursor-pointer"
+              >
                 <div className="flex items-start gap-3">
                   <div className={`mt-0.5 flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center`}
                     style={{
@@ -663,14 +691,21 @@ const ExecutiveDashboard: React.FC = () => {
             {patientJourney.map((stage, i) => {
               const pct = Math.round((stage.count / patientJourney[0].count) * 100);
               return (
-                <div key={stage.stage}>
+                <div 
+                  key={stage.stage}
+                  onClick={() => {
+                    navigate('/claimpilot/patient-journey');
+                    toast.success(`Opening Patient Journey Workspace at stage: ${stage.stage}`);
+                  }}
+                  className="cursor-pointer p-1 rounded-lg hover:bg-white/5 transition-colors group/stage"
+                >
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
                         style={{ background: `${stage.color}18` }}>
                         <stage.icon size={12} style={{ color: stage.color }} />
                       </div>
-                      <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{stage.stage}</span>
+                      <span className="text-xs font-medium group-hover/stage:text-white transition-colors" style={{ color: 'var(--text-secondary)' }}>{stage.stage}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold" style={{ color: 'var(--text-primary)' }}>{stage.count}</span>

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, Legend, LineChart, Line, ResponsiveContainer
@@ -137,12 +139,18 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 // ── Main Component ─────────────────────────────────────────────────────────
 const NurseOpsDashboard: React.FC = () => {
+  const navigate = useNavigate();
   const [activeStaff, setActiveStaff] = useState<number | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = () => {
     setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 1200);
+    const toastId = toast.loading('Refreshing NurseOps live telemetry...');
+    setTimeout(() => {
+      setRefreshing(false);
+      toast.dismiss(toastId);
+      toast.success('Live telemetry refreshed successfully.');
+    }, 1200);
   };
 
   return (
@@ -164,7 +172,10 @@ const NurseOpsDashboard: React.FC = () => {
             <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
             Refresh
           </button>
-          <button className="flex items-center gap-2 text-sm px-4 py-2 rounded-xl bg-slate-700/60 text-slate-300 hover:bg-slate-600/60 border border-slate-600/40 transition-all">
+          <button 
+            onClick={() => toast.info('Accessing NurseOps live alerts console...')}
+            className="flex items-center gap-2 text-sm px-4 py-2 rounded-xl bg-slate-700/60 text-slate-300 hover:bg-slate-600/60 border border-slate-600/40 transition-all"
+          >
             <Bell size={14} />
             Alerts <span className="bg-red-500 text-white text-xs rounded-full px-1.5 py-0.5 ml-1">7</span>
           </button>
@@ -275,7 +286,10 @@ const NurseOpsDashboard: React.FC = () => {
             <h3 className="text-white font-semibold flex items-center gap-2">
               <AlertTriangle size={16} className="text-red-400" /> At-Risk Staff
             </h3>
-            <button className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1">
+            <button 
+              onClick={() => navigate('/nurseops/burnout')}
+              className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+            >
               View All <ChevronRight size={14} />
             </button>
           </div>
@@ -319,10 +333,22 @@ const NurseOpsDashboard: React.FC = () => {
                     </td>
                     <td>
                       <div className="flex items-center gap-1">
-                        <button className="text-xs px-2 py-1 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-colors whitespace-nowrap">
+                        <button 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toast.success(`PTO successfully scheduled for ${s.name}. Shift coverage gap is updated.`);
+                          }}
+                          className="text-xs px-2 py-1 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-colors whitespace-nowrap"
+                        >
                           Schedule PTO
                         </button>
-                        <button className="text-xs px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-colors">
+                        <button 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toast.success(`Burnout intervention dispatched for ${s.name}. Counseling scheduled.`);
+                          }}
+                          className="text-xs px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-colors"
+                        >
                           Intervene
                         </button>
                       </div>
@@ -379,7 +405,10 @@ const NurseOpsDashboard: React.FC = () => {
                 </span>
               </div>
               <p className="text-sm text-slate-300 leading-relaxed">{r.text}</p>
-              <button className="mt-3 text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 group-hover:gap-2 transition-all">
+              <button 
+                onClick={() => toast.success(`Recommendation successfully applied! ${r.text.split(' — ')[0]}`)}
+                className="mt-3 text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 group-hover:gap-2 transition-all"
+              >
                 Apply Recommendation <ChevronRight size={12} />
               </button>
             </div>

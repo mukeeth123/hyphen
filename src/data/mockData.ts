@@ -46,6 +46,8 @@ export interface Patient {
   id: string;
   name: string;
   dob: string;
+  age?: number;
+  gender?: 'Male' | 'Female' | 'Other';
   mrn: string;
   admissionDate: string;
   dischargeDate: string | null;
@@ -54,9 +56,22 @@ export interface Patient {
   cptCodes: string[];
   status: 'admitted' | 'discharged' | 'icu' | 'observation';
   insurerId: string;
+  insuranceProvider?: string;
   claimStatus: string;
   roomNumber: string;
   attendingPhysician: string;
+  outstandingBalance?: number;
+  revenueStatus?: string;
+  careTeam?: string[];
+  riskScore?: 'Low' | 'Medium' | 'High';
+  phone?: string;
+  email?: string;
+  emergencyContact?: { name: string; relation: string; phone: string };
+  problemList?: string[];
+  allergies?: string[];
+  chronicConditions?: string[];
+  history?: string[];
+  familyHistory?: string[];
 }
 
 export interface Claim {
@@ -398,7 +413,7 @@ export const mockPatients: Patient[] = [
   { id: 'pat-040', name: 'Howard Mitchell', dob: '1952-10-22', mrn: 'MRN-2024-0040', admissionDate: '2025-06-02', dischargeDate: null, primaryDiagnosis: 'Chronic Kidney Disease Stage 4', icdCodes: ['N18.4', 'I10', 'E11.65'], cptCodes: ['99232', '82565', '36415'], status: 'admitted', insurerId: 'pay-006', claimStatus: 'in_review', roomNumber: '5-C01', attendingPhysician: 'Dr. Susan Lee' },
   { id: 'pat-041', name: 'Thelma Barnes', dob: '1958-06-16', mrn: 'MRN-2024-0041', admissionDate: '2025-04-03', dischargeDate: '2025-04-11', primaryDiagnosis: 'Diverticulitis', icdCodes: ['K57.32', 'K57.30', 'K57.20'], cptCodes: ['99232', '74177', '87070'], status: 'discharged', insurerId: 'pay-005', claimStatus: 'paid', roomNumber: '2-B08', attendingPhysician: 'Dr. Monica Ramirez' },
   { id: 'pat-042', name: 'Clarence Brooks', dob: '1944-12-25', mrn: 'MRN-2024-0042', admissionDate: '2025-05-26', dischargeDate: null, primaryDiagnosis: 'Coronary Artery Disease', icdCodes: ['I25.10', 'I10', 'Z82.49'], cptCodes: ['99232', '93306', '92928'], status: 'admitted', insurerId: 'pay-001', claimStatus: 'approved', roomNumber: '6-A09', attendingPhysician: 'Dr. Paul Nguyen' },
-  { id: 'pat-043', name: 'Florence Powell', dob: '1971-03-19', mrn: 'MRN-2024-0043', admissionDate: '2025-05-12', dischargeDate: '2025-05-17', primaryDiagnosis: 'Thyroid Storm', icdCodes: ['E05.91', 'E05.01', 'R73.09'], cptCodes: ['99291', '84443', '36415'], status: 'discharged', insurerId: 'pay-003', claimStatus: 'paid', roomNumber: 'ICU-06', attendingPhysician: 'Dr. Rachel Kim' },
+{ id: 'pat-043', name: 'Florence Powell', dob: '1971-03-19', mrn: 'MRN-2024-0043', admissionDate: '2025-05-12', dischargeDate: '2025-05-17', primaryDiagnosis: 'Thyroid Storm', icdCodes: ['E05.91', 'E05.01', 'R73.09'], cptCodes: ['99291', '84443', '36415'], status: 'discharged', insurerId: 'pay-003', claimStatus: 'paid', roomNumber: 'ICU-06', attendingPhysician: 'Dr. Rachel Kim' },
   { id: 'pat-044', name: 'Julius Evans', dob: '1986-08-08', mrn: 'MRN-2024-0044', admissionDate: '2025-06-01', dischargeDate: null, primaryDiagnosis: 'Rhabdomyolysis', icdCodes: ['T79.6XXA', 'M62.9', 'N17.0'], cptCodes: ['99223', '82270', '36415'], status: 'admitted', insurerId: 'pay-004', claimStatus: 'pending', roomNumber: '3-E05', attendingPhysician: 'Dr. Wei Zhang' },
   { id: 'pat-045', name: 'Edna Griffin', dob: '1963-11-02', mrn: 'MRN-2024-0045', admissionDate: '2025-04-25', dischargeDate: '2025-05-02', primaryDiagnosis: 'Vertebral Fracture – Compression', icdCodes: ['M80.08XA', 'M81.0', 'S32.009A'], cptCodes: ['22510', '99232', '72148'], status: 'discharged', insurerId: 'pay-006', claimStatus: 'paid', roomNumber: '3-B07', attendingPhysician: 'Dr. James Park' },
   { id: 'pat-046', name: 'Wesley Carter', dob: '1979-07-30', mrn: 'MRN-2024-0046', admissionDate: '2025-05-30', dischargeDate: null, primaryDiagnosis: 'Pancreatitis – Chronic', icdCodes: ['K86.1', 'K86.0', 'K85.90'], cptCodes: ['99232', '74177', '82150'], status: 'admitted', insurerId: 'pay-002', claimStatus: 'in_review', roomNumber: '2-D04', attendingPhysician: 'Dr. Monica Ramirez' },
@@ -408,7 +423,164 @@ export const mockPatients: Patient[] = [
   { id: 'pat-050', name: 'Leroy Henderson', dob: '1968-05-13', mrn: 'MRN-2024-0050', admissionDate: '2025-05-21', dischargeDate: '2025-05-28', primaryDiagnosis: 'Pneumothorax', icdCodes: ['J93.11', 'J93.9', 'S21.309A'], cptCodes: ['32551', '99232', '71046'], status: 'discharged', insurerId: 'pay-004', claimStatus: 'paid', roomNumber: '5-D12', attendingPhysician: 'Dr. Paul Nguyen' },
 ];
 
-// ─── Mock Payers ─────────────────────────────────────────────
+// Helper to calculate age
+export const calculateAge = (dobString: string): number => {
+  const birthday = new Date(dobString);
+  const ageDifMs = Date.now() - birthday.getTime();
+  const ageDate = new Date(ageDifMs);
+  return Math.abs(ageDate.getUTCFullYear() - 1970);
+};
+
+// Programmatically generate 1000+ interconnected patients with all detailed tabs attributes
+export const generateExtendedPatients = (): Patient[] => {
+  const insurersMap: Record<string, string> = {
+    'pay-001': 'UnitedHealthcare',
+    'pay-002': 'Aetna',
+    'pay-003': 'Blue Cross Blue Shield',
+    'pay-004': 'Cigna',
+    'pay-005': 'Humana',
+    'pay-006': 'Medicare',
+    'pay-007': 'Medicaid',
+    'pay-008': 'WellPoint / Anthem',
+  };
+
+  const revenueStatuses = [
+    'Patient Registered',
+    'Insurance Verified',
+    'Authorization Approved',
+    'Treatment Completed',
+    'Claim Generated',
+    'Claim Submitted',
+    'Claim Approved',
+    'Payment Received',
+    'Revenue Closed'
+  ];
+
+  const firstNames = ['John', 'Jane', 'Robert', 'Mary', 'William', 'Patricia', 'David', 'Jennifer', 'Richard', 'Elizabeth', 'Joseph', 'Linda', 'Thomas', 'Barbara', 'Charles', 'Susan', 'Christopher', 'Margaret', 'Daniel', 'Dorothy', 'Matthew', 'Lisa', 'Anthony', 'Nancy', 'Mark', 'Karen', 'Donald', 'Betty', 'Steven', 'Helen', 'Paul', 'Sandra', 'Andrew', 'Donna', 'Kenneth', 'Carol', 'Joshua', 'Ruth', 'Kevin', 'Sharon', 'Brian', 'Michelle', 'George', 'Laura', 'Edward', 'Sarah', 'Ronald', 'Kimberly', 'Timothy', 'Deborah'];
+  const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin', 'Lee', 'Perez', 'Thompson', 'White', 'Harris', 'Sanchez', 'Clark', 'Ramirez', 'Lewis', 'Robinson', 'Walker', 'Young', 'Allen', 'King', 'Wright', 'Scott', 'Torres', 'Nguyen', 'Hill', 'Flores', 'Green', 'Adams', 'Nelson', 'Baker', 'Hall', 'Rivera', 'Campbell', 'Mitchell', 'Carter', 'Roberts'];
+  
+  const careTeamPhysicians = ['Dr. Rachel Kim', 'Dr. Paul Nguyen', 'Dr. Susan Lee', 'Dr. James Park', 'Dr. Wei Zhang', 'Dr. Monica Ramirez', 'Dr. Sarah Patel', 'Dr. Alan Vance'];
+  const careTeamNurses = ['Nurse Sarah Jenkins', 'Nurse David Miller', 'Nurse Amy Chen', 'Nurse Emily Watson', 'Nurse Carlos Mendez', 'Nurse Jessica Taylor'];
+
+  const diagnoses = [
+    { dx: 'Community-Acquired Pneumonia', icd: ['J18.9', 'J96.00', 'R05.9'], cpt: ['99223', '71046', '94640'], dept: 'Pulmonology' },
+    { dx: 'Acute Myocardial Infarction', icd: ['I21.9', 'I25.10', 'Z82.49'], cpt: ['99291', '93010', '92928'], dept: 'Cardiology' },
+    { dx: 'Type 2 Diabetes with Complications', icd: ['E11.9', 'E11.65', 'E11.40'], cpt: ['99232', '83036', '99213'], dept: 'Endocrinology' },
+    { dx: 'Hip Fracture', icd: ['S72.001A', 'M81.0', 'Z96.641'], cpt: ['27236', '99232', '72197'], dept: 'Orthopedics' },
+    { dx: 'Sepsis', icd: ['A41.9', 'R65.20', 'N39.0'], cpt: ['99291', '87040', '36556'], dept: 'Critical Care' },
+    { dx: 'Urinary Tract Infection', icd: ['N39.0', 'N18.3', 'E11.9'], cpt: ['99232', '87088', '81003'], dept: 'Urology' },
+    { dx: 'Chronic Obstructive Pulmonary Disease', icd: ['J44.1', 'J44.0', 'R09.02'], cpt: ['99223', '94660', '94640'], dept: 'Pulmonology' },
+    { dx: 'Knee Osteoarthritis', icd: ['M17.11', 'T84.042A'], cpt: ['27447', '99232', '73721'], dept: 'Orthopedics' }
+  ];
+
+  // Base list mapped and updated
+  const list: Patient[] = mockPatients.map((p, idx) => {
+    const age = calculateAge(p.dob);
+    const gender = idx % 2 === 0 ? 'Female' : 'Male';
+    const insProvider = insurersMap[p.insurerId] || 'Commercial Payer';
+    const outstanding = p.claimStatus === 'paid' ? 0 : Math.floor(Math.random() * 4500) + 100;
+    const revIndex = p.claimStatus === 'paid' ? 8 : p.claimStatus === 'denied' ? 6 : p.claimStatus === 'approved' ? 7 : Math.floor(Math.random() * 5) + 1;
+    const risk = outstanding > 2000 ? 'High' : outstanding > 500 ? 'Medium' : 'Low';
+    
+    return {
+      ...p,
+      age,
+      gender,
+      insuranceProvider: insProvider,
+      outstandingBalance: outstanding,
+      revenueStatus: revenueStatuses[revIndex],
+      riskScore: risk,
+      careTeam: [p.attendingPhysician, careTeamNurses[idx % careTeamNurses.length]],
+      phone: `+1 (512) 555-01${idx < 10 ? '0' + idx : idx}`,
+      email: `${p.name.toLowerCase().replace(' ', '.')}@hyphen.com`,
+      emergencyContact: {
+        name: `${p.name.split(' ')[0]} Emergency Contact`,
+        relation: idx % 3 === 0 ? 'Spouse' : idx % 3 === 1 ? 'Parent' : 'Sibling',
+        phone: `+1 (512) 555-99${idx < 10 ? '0' + idx : idx}`
+      },
+      problemList: [p.primaryDiagnosis, 'Essential Hypertension'],
+      allergies: idx % 3 === 0 ? ['Penicillin'] : idx % 3 === 1 ? ['Sulfa Drugs'] : ['NKDA'],
+      chronicConditions: idx % 2 === 0 ? ['Hypertension', 'Hyperlipidemia'] : ['GERD'],
+      familyHistory: ['Father: Coronary Artery Disease', 'Mother: Hypertension'],
+      history: ['Appendectomy (2018)', 'Knee Arthroscopy (2021)']
+    };
+  });
+
+  // Generate 1000 more
+  for (let i = 51; i <= 1050; i++) {
+    const fn = firstNames[Math.floor(Math.random() * firstNames.length)];
+    const ln = lastNames[Math.floor(Math.random() * lastNames.length)];
+    const name = `${fn} ${ln}`;
+    const age = Math.floor(Math.random() * 60) + 20;
+    const gender = Math.random() > 0.5 ? 'Male' : 'Female';
+    const dob = `${2026 - age}-0${Math.floor(Math.random() * 9) + 1}-${Math.floor(Math.random() * 20) + 10}`;
+    const mrn = `MRN-2024-${1000 + i}`;
+    
+    // Diagnosis selection
+    const dxObj = diagnoses[i % diagnoses.length];
+    
+    // Status and dates
+    const status = i % 4 === 0 ? 'admitted' : i % 4 === 1 ? 'icu' : i % 4 === 2 ? 'observation' : 'discharged';
+    const admitMonth = Math.floor(Math.random() * 5) + 1; // Jan - May
+    const admitDay = Math.floor(Math.random() * 20) + 1;
+    const admissionDate = `2025-0${admitMonth}-${admitDay < 10 ? '0' + admitDay : admitDay}`;
+    const stay = Math.floor(Math.random() * 8) + 2;
+    const dischargeDate = status === 'discharged' ? `2025-0${admitMonth}-${(admitDay + stay) < 10 ? '0' + (admitDay + stay) : (admitDay + stay)}` : null;
+    
+    const insurerId = `pay-00${(i % 8) + 1}`;
+    const insProvider = insurersMap[insurerId] || 'Commercial Payer';
+    
+    const claimStatuses = ['paid', 'approved', 'denied', 'appealed', 'pending', 'in_review'];
+    const claimStatus = status === 'discharged' ? claimStatuses[i % claimStatuses.length] : 'pending';
+    
+    const outstanding = claimStatus === 'paid' ? 0 : Math.floor(Math.random() * 8000) + 500;
+    const revIndex = claimStatus === 'paid' ? 8 : claimStatus === 'denied' ? 6 : claimStatus === 'approved' ? 7 : Math.floor(Math.random() * 5) + 1;
+    const risk = outstanding > 3500 ? 'High' : outstanding > 1000 ? 'Medium' : 'Low';
+    
+    const attending = careTeamPhysicians[i % careTeamPhysicians.length];
+    const nurse = careTeamNurses[i % careTeamNurses.length];
+
+    list.push({
+      id: `pat-${i}`,
+      name,
+      dob,
+      age,
+      gender,
+      mrn,
+      admissionDate,
+      dischargeDate,
+      primaryDiagnosis: dxObj.dx,
+      icdCodes: dxObj.icd,
+      cptCodes: dxObj.cpt,
+      status,
+      insurerId,
+      insuranceProvider: insProvider,
+      claimStatus,
+      roomNumber: `${Math.floor(Math.random() * 6) + 1}-B${10 + (i % 30)}`,
+      attendingPhysician: attending,
+      outstandingBalance: outstanding,
+      revenueStatus: revenueStatuses[revIndex],
+      riskScore: risk,
+      careTeam: [attending, nurse],
+      phone: `+1 (512) 555-${2000 + i}`,
+      email: `${fn.toLowerCase()}.${ln.toLowerCase()}@hyphen.com`,
+      emergencyContact: {
+        name: `${fn} Senior`,
+        relation: i % 2 === 0 ? 'Parent' : 'Spouse',
+        phone: `+1 (512) 555-${9000 + i}`
+      },
+      problemList: [dxObj.dx, 'Chronic Kidney Disease Stage 1'],
+      allergies: i % 4 === 0 ? ['Sulfa Drugs'] : ['NKDA'],
+      chronicConditions: ['Diabetes', 'Hypertension'],
+      familyHistory: ['Mother: Type 2 Diabetes', 'Father: Stroke'],
+      history: ['None reported']
+    });
+  }
+
+  return list;
+};
+
+export const extendedPatients = generateExtendedPatients();
 
 export const mockPayers: Payer[] = [
   { id: 'pay-001', name: 'UnitedHealthcare', type: 'Commercial', contractRate: 0.78, avgPaymentDays: 22, denialRate: 0.12, appealSuccessRate: 0.64, totalPaid: 4820000, totalBilled: 6200000, claimsCount: 418 },
