@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 const ITEMS_PER_PAGE = 10;
 
 const PatientJourney: React.FC = () => {
+  const [patients, setPatients] = useState<Patient[]>(extendedPatients);
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -28,15 +29,32 @@ const PatientJourney: React.FC = () => {
   const [isAIAnalyzing, setIsAIAnalyzing] = useState(false);
   const [aiAnalysisResult, setAIAnalysisResult] = useState<any | null>(null);
 
+  // New Patient Form States
+  const [isNewPatientModalOpen, setIsNewPatientModalOpen] = useState(false);
+  const [newPatientName, setNewPatientName] = useState('');
+  const [newPatientDOB, setNewPatientDOB] = useState('1980-01-01');
+  const [newPatientAge, setNewPatientAge] = useState('45');
+  const [newPatientGender, setNewPatientGender] = useState<'Male' | 'Female' | 'Other'>('Male');
+  const [newPatientInsurance, setNewPatientInsurance] = useState('Blue Cross Blue Shield');
+  const [newPatientDiagnosis, setNewPatientDiagnosis] = useState('');
+  const [newPatientPhysician, setNewPatientPhysician] = useState('Dr. Rachel Kim');
+  const [newPatientAdmitDate, setNewPatientAdmitDate] = useState(new Date().toISOString().split('T')[0]);
+  const [newPatientPhone, setNewPatientPhone] = useState('+1 (512) 555-0199');
+  const [newPatientEmergencyName, setNewPatientEmergencyName] = useState('');
+  const [newPatientEmergencyRelation, setNewPatientEmergencyRelation] = useState('Spouse');
+  const [newPatientEmergencyPhone, setNewPatientEmergencyPhone] = useState('');
+  const [newPatientOutstanding, setNewPatientOutstanding] = useState('1500');
+  const [newPatientStatus, setNewPatientStatus] = useState<'admitted' | 'discharged' | 'icu' | 'observation'>('admitted');
+
   // Selected Patient
   const selectedPatient = useMemo(() => {
     if (!selectedPatientId) return null;
-    return extendedPatients.find(p => p.id === selectedPatientId) || null;
-  }, [selectedPatientId]);
+    return patients.find(p => p.id === selectedPatientId) || null;
+  }, [selectedPatientId, patients]);
 
   // Filtered List
   const filteredPatients = useMemo(() => {
-    return extendedPatients.filter(p => {
+    return patients.filter(p => {
       const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             p.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             p.mrn.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -55,13 +73,116 @@ const PatientJourney: React.FC = () => {
 
       return matchesSearch && matchesStatus && matchesClaim && matchesInsurer && matchesRevenue && matchesInsuranceStatus;
     });
-  }, [searchQuery, statusFilter, claimFilter, insurerFilter, revenueFilter, insuranceStatusFilter]);
+  }, [patients, searchQuery, statusFilter, claimFilter, insurerFilter, revenueFilter, insuranceStatusFilter]);
 
   // Paginated List
   const paginatedPatients = useMemo(() => {
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
     return filteredPatients.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [filteredPatients, currentPage]);
+
+  const handleAddPatient = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPatientName.trim()) {
+      toast.error('Please enter a patient name.');
+      return;
+    }
+    if (!newPatientDiagnosis.trim()) {
+      toast.error('Please enter a primary diagnosis.');
+      return;
+    }
+    if (!newPatientPhysician.trim()) {
+      toast.error('Please select or enter an attending physician.');
+      return;
+    }
+
+    // Determine ID and MRN suffix
+    const idNumbers = patients.map(p => {
+      const match = p.id.match(/pat-(\d+)/);
+      return match ? parseInt(match[1], 10) : 0;
+    });
+    const nextIdVal = idNumbers.length > 0 ? Math.max(...idNumbers) + 1 : 1;
+    const newId = `pat-${String(nextIdVal).padStart(3, '0')}`;
+
+    const mrnNumbers = patients.map(p => {
+      const match = p.mrn.match(/MRN-2024-(\d+)/);
+      return match ? parseInt(match[1], 10) : 0;
+    });
+    const nextMrnVal = mrnNumbers.length > 0 ? Math.max(...mrnNumbers) + 1 : 1000;
+    const newMrn = `MRN-2024-${String(nextMrnVal).padStart(4, '0')}`;
+
+    const insurersMapReverse: Record<string, string> = {
+      'UnitedHealthcare': 'pay-001',
+      'Aetna': 'pay-002',
+      'Blue Cross Blue Shield': 'pay-003',
+      'Cigna': 'pay-004',
+      'Humana': 'pay-005',
+      'Medicare': 'pay-006',
+      'Medicaid': 'pay-007',
+      'WellPoint / Anthem': 'pay-008',
+    };
+    const newInsurerId = insurersMapReverse[newPatientInsurance] || 'pay-003';
+
+    const ageVal = parseInt(newPatientAge, 10) || 45;
+    const outstandingVal = parseFloat(newPatientOutstanding) || 0;
+    const revenueStatusVal = 'Patient Registered';
+
+    const newPatient: Patient = {
+      id: newId,
+      name: newPatientName.trim(),
+      dob: newPatientDOB,
+      age: ageVal,
+      gender: newPatientGender,
+      mrn: newMrn,
+      admissionDate: newPatientAdmitDate,
+      dischargeDate: null,
+      primaryDiagnosis: newPatientDiagnosis.trim(),
+      icdCodes: ['J18.9', 'R05.9'],
+      cptCodes: ['99223', '94640'],
+      status: newPatientStatus,
+      insurerId: newInsurerId,
+      insuranceProvider: newPatientInsurance,
+      claimStatus: 'pending',
+      roomNumber: `${Math.floor(Math.random() * 6) + 1}-B${10 + Math.floor(Math.random() * 20)}`,
+      attendingPhysician: newPatientPhysician,
+      outstandingBalance: outstandingVal,
+      revenueStatus: revenueStatusVal,
+      careTeam: [newPatientPhysician, 'Nurse Sarah Jenkins'],
+      phone: newPatientPhone.trim(),
+      email: `${newPatientName.trim().toLowerCase().replace(/\s+/g, '.')}@hyphen.com`,
+      emergencyContact: {
+        name: newPatientEmergencyName.trim() || `${newPatientName.split(' ')[0]} Emergency`,
+        relation: newPatientEmergencyRelation,
+        phone: newPatientEmergencyPhone.trim() || '+1 (512) 555-9999'
+      },
+      riskScore: outstandingVal > 3500 ? 'High' : outstandingVal > 1000 ? 'Medium' : 'Low',
+      problemList: [newPatientDiagnosis.trim(), 'Essential Hypertension'],
+      allergies: ['NKDA'],
+      chronicConditions: ['None reported'],
+      familyHistory: ['Father: None reported', 'Mother: None reported'],
+      history: ['None reported']
+    };
+
+    setPatients(prev => [newPatient, ...prev]);
+    toast.success(`Registered and admitted patient: ${newPatientName}`);
+    
+    // Reset form
+    setNewPatientName('');
+    setNewPatientDOB('1980-01-01');
+    setNewPatientAge('45');
+    setNewPatientGender('Male');
+    setNewPatientInsurance('Blue Cross Blue Shield');
+    setNewPatientDiagnosis('');
+    setNewPatientPhysician('Dr. Rachel Kim');
+    setNewPatientAdmitDate(new Date().toISOString().split('T')[0]);
+    setNewPatientPhone('+1 (512) 555-0199');
+    setNewPatientEmergencyName('');
+    setNewPatientEmergencyRelation('Spouse');
+    setNewPatientEmergencyPhone('');
+    setNewPatientOutstanding('1500');
+    setNewPatientStatus('admitted');
+    setIsNewPatientModalOpen(false);
+  };
 
   const totalPages = Math.ceil(filteredPatients.length / ITEMS_PER_PAGE);
 
@@ -199,8 +320,15 @@ const PatientJourney: React.FC = () => {
             actions={
               <div className="flex items-center gap-2">
                 <button
+                  onClick={() => setIsNewPatientModalOpen(true)}
+                  className="px-3.5 py-2 bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold rounded-lg shadow-lg shadow-blue-500/10 transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus size={13} />
+                  Add New Patient
+                </button>
+                <button
                   onClick={handleSyncEHR}
-                  className="btn-primary text-xs flex items-center gap-1.5 py-2 px-3"
+                  className="btn-secondary text-xs flex items-center gap-1.5 py-2 px-3"
                 >
                   <RefreshCw size={13} />
                   Sync EHR Admissions
@@ -1510,6 +1638,232 @@ const PatientJourney: React.FC = () => {
               </div>
 
             </div>
+          </div>
+        </div>
+      )}
+
+      {isNewPatientModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <div className="glass-card w-full max-w-2xl border border-white/10 shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto animate-fade-in text-white space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="text-base font-bold flex items-center gap-2 text-white">
+                <Plus size={18} className="text-blue-400" /> Admit & Register New Patient
+              </h3>
+              <button
+                onClick={() => setIsNewPatientModalOpen(false)}
+                className="text-gray-400 hover:text-white transition-colors cursor-pointer text-sm"
+              >
+                ✕
+              </button>
+            </div>
+            
+            <form onSubmit={handleAddPatient} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Demographics */}
+                <div className="space-y-1">
+                  <label className="text-gray-400 font-semibold">Patient Name *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. John Doe"
+                    value={newPatientName}
+                    onChange={(e) => setNewPatientName(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                  />
+                </div>
+                
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <label className="text-gray-400 font-semibold">Age *</label>
+                    <input
+                      type="number"
+                      required
+                      placeholder="e.g. 45"
+                      value={newPatientAge}
+                      onChange={(e) => setNewPatientAge(e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-gray-400 font-semibold">Gender *</label>
+                    <select
+                      value={newPatientGender}
+                      onChange={(e) => setNewPatientGender(e.target.value as any)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50 cursor-pointer"
+                    >
+                      <option value="Male" className="bg-gray-900 text-white">Male</option>
+                      <option value="Female" className="bg-gray-900 text-white">Female</option>
+                      <option value="Other" className="bg-gray-900 text-white">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-gray-400 font-semibold">Date of Birth *</label>
+                  <input
+                    type="date"
+                    required
+                    value={newPatientDOB}
+                    onChange={(e) => setNewPatientDOB(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-gray-400 font-semibold">Phone Number *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. +1 (512) 555-0199"
+                    value={newPatientPhone}
+                    onChange={(e) => setNewPatientPhone(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                  />
+                </div>
+
+                {/* Admission info */}
+                <div className="space-y-1">
+                  <label className="text-gray-400 font-semibold">Primary Diagnosis *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Acute Appendicitis"
+                    value={newPatientDiagnosis}
+                    onChange={(e) => setNewPatientDiagnosis(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-gray-400 font-semibold">Attending Physician *</label>
+                  <select
+                    value={newPatientPhysician}
+                    onChange={(e) => setNewPatientPhysician(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50 cursor-pointer"
+                  >
+                    <option value="Dr. Rachel Kim" className="bg-gray-900 text-white">Dr. Rachel Kim</option>
+                    <option value="Dr. Paul Nguyen" className="bg-gray-900 text-white">Dr. Paul Nguyen</option>
+                    <option value="Dr. Susan Lee" className="bg-gray-900 text-white">Dr. Susan Lee</option>
+                    <option value="Dr. James Park" className="bg-gray-900 text-white">Dr. James Park</option>
+                    <option value="Dr. Wei Zhang" className="bg-gray-900 text-white">Dr. Wei Zhang</option>
+                    <option value="Dr. Monica Ramirez" className="bg-gray-900 text-white">Dr. Monica Ramirez</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-gray-400 font-semibold">Admission Date *</label>
+                  <input
+                    type="date"
+                    required
+                    value={newPatientAdmitDate}
+                    onChange={(e) => setNewPatientAdmitDate(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-gray-400 font-semibold">Admission Status *</label>
+                  <select
+                    value={newPatientStatus}
+                    onChange={(e) => setNewPatientStatus(e.target.value as any)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50 cursor-pointer"
+                  >
+                    <option value="admitted" className="bg-gray-900 text-white">Admitted</option>
+                    <option value="icu" className="bg-gray-900 text-white">ICU</option>
+                    <option value="observation" className="bg-gray-900 text-white">Observation</option>
+                    <option value="discharged" className="bg-gray-900 text-white">Discharged</option>
+                  </select>
+                </div>
+
+                {/* Insurance & Financial */}
+                <div className="space-y-1">
+                  <label className="text-gray-400 font-semibold">Insurance Provider *</label>
+                  <select
+                    value={newPatientInsurance}
+                    onChange={(e) => setNewPatientInsurance(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50 cursor-pointer"
+                  >
+                    <option value="Medicare" className="bg-gray-900 text-white">Medicare</option>
+                    <option value="Medicaid" className="bg-gray-900 text-white">Medicaid</option>
+                    <option value="Blue Cross Blue Shield" className="bg-gray-900 text-white">Blue Cross Blue Shield</option>
+                    <option value="Aetna" className="bg-gray-900 text-white">Aetna</option>
+                    <option value="Cigna" className="bg-gray-900 text-white">Cigna</option>
+                    <option value="UnitedHealthcare" className="bg-gray-900 text-white">UnitedHealthcare</option>
+                    <option value="Humana" className="bg-gray-900 text-white">Humana</option>
+                    <option value="WellPoint / Anthem" className="bg-gray-900 text-white">WellPoint / Anthem</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-gray-400 font-semibold">Billed / Outstanding Balance ($) *</label>
+                  <input
+                    type="number"
+                    required
+                    placeholder="e.g. 1500"
+                    value={newPatientOutstanding}
+                    onChange={(e) => setNewPatientOutstanding(e.target.value)}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-blue-500/50"
+                  />
+                </div>
+              </div>
+
+              {/* Emergency Contact */}
+              <div className="border-t border-white/10 pt-3 mt-2 space-y-2">
+                <p className="font-semibold text-white tracking-wide uppercase text-[10px]">Emergency Contact details</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-gray-400">Contact Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Mary Doe"
+                      value={newPatientEmergencyName}
+                      onChange={(e) => setNewPatientEmergencyName(e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-2 py-1.5 text-white outline-none focus:border-blue-500/50"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-gray-400">Relation</label>
+                    <select
+                      value={newPatientEmergencyRelation}
+                      onChange={(e) => setNewPatientEmergencyRelation(e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-2 py-1.5 text-white outline-none focus:border-blue-500/50 cursor-pointer"
+                    >
+                      <option value="Spouse" className="bg-gray-900 text-white">Spouse</option>
+                      <option value="Parent" className="bg-gray-900 text-white">Parent</option>
+                      <option value="Sibling" className="bg-gray-900 text-white">Sibling</option>
+                      <option value="Child" className="bg-gray-900 text-white">Child</option>
+                      <option value="Other" className="bg-gray-900 text-white">Other</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-gray-400">Phone</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. +1 (512) 555-9999"
+                      value={newPatientEmergencyPhone}
+                      onChange={(e) => setNewPatientEmergencyPhone(e.target.value)}
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-2 py-1.5 text-white outline-none focus:border-blue-500/50"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 border-t border-white/10 pt-4 mt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsNewPatientModalOpen(false)}
+                  className="px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white rounded-xl font-semibold transition-all cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-blue-500/20 transition-all cursor-pointer"
+                >
+                  Admit Patient
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
