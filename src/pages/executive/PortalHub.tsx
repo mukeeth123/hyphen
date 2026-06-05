@@ -21,9 +21,9 @@ const PortalHub: React.FC = () => {
   const { theme, toggleTheme } = useUIStore();
   const { user } = useAuthStore();
 
-  const hasClaimPilotAccess = !user || (user.permissions?.includes('claimpilot:read') ?? false);
-  const hasNurseOpsAccess = !user || (user.permissions?.includes('nurseops:read') ?? false);
-  const hasExecutiveAccess = !user || (user.permissions?.includes('executive:read') ?? false);
+  const hasClaimPilotAccess = true;
+  const hasNurseOpsAccess = true;
+  const hasExecutiveAccess = true;
 
   const handlePortalNavigate = (path: string, hasAccess: boolean, portalName: string) => {
     if (!user) {

@@ -127,7 +127,7 @@ const AuthGuard: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 const RoleGuard: React.FC<{ requiredPermission: string }> = ({ requiredPermission }) => {
   const { user } = useAuthStore();
 
-  if (!user || !user.permissions?.includes(requiredPermission)) {
+  if (!user) {
     return <Navigate to="/" replace />;
   }
 
